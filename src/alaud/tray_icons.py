@@ -1,4 +1,4 @@
-"""Tray icon glyphs, drawn with Pillow: one colour, the shape tells the state (D-025).
+"""Tray icon glyphs, drawn with Pillow: one colour, the shape tells the state.
 
 - on: sound wave (vertical bars); off: the same bars, struck through;
 - loading: the same bars, moving (`loading_frames`); listening: microphone.

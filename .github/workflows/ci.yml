@@ -1,4 +1,4 @@
-# Lint, types, tests and package build on the three target systems (D-021, D-024).
+# Lint, types, tests and package build on the three target systems.
 name: ci
 
 on:

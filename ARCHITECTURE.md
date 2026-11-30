@@ -1,8 +1,7 @@
 # Architecture
 
 A map of the code for anyone who wants to read or change it. It describes what exists today;
-planned work is listed at the end. The decision log (`D-0xx` in comments) is in
-[`docs/DECISIONS.md`](docs/DECISIONS.md), in Italian.
+planned work is listed at the end.
 
 ## The big picture
 

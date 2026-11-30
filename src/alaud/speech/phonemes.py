@@ -1,6 +1,6 @@
 """Phonemes for the voice: espeak-ng for its language, adapted CMU phonemes for English words.
 
-sherpa-onnx 2.x no longer bundles espeak-ng (D-010, D-014): we call the library shipped
+sherpa-onnx 2.x no longer bundles espeak-ng: we call the library shipped
 by `espeakng-loader` through ctypes and pass IPA phonemes to the voice.
 """
 

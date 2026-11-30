@@ -1,4 +1,4 @@
-"""Speech core: text in, voice out (D-016).
+"""Speech core: text in, voice out.
 
 Language packs, pronunciation, phonemes, synthesis and playback. It knows nothing about
 Claude, the HTTP server or where text comes from; one rule only: the last text wins

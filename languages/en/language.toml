@@ -11,9 +11,9 @@ voice = "kokoro-multi-lang-v1_0:af_heart"
 say_voice = "Samantha"
 filler_word = "house"
 
-# Summary asked of the LLM, for any adapter (D-023; not used by the speech core, D-016).
+# Summary asked of the LLM, for any adapter (not used by the speech core).
 [summary]
-# Prefix of the summary line the LLM writes when voice is on (D-006).
+# Prefix of the summary line the LLM writes when voice is on.
 marker = "Voice summary:"
 # Instruction given to the LLM only while the voice is on (prompt hook or system prompt); must quote marker.
 instruction = "Voice on: end the reply with a single line starting with \"Voice summary:\", followed by one or two short sentences of plain prose (no markdown, code, lists or paths), to be read aloud."
@@ -92,7 +92,7 @@ Z = "zee"
 "README" = "read me"
 "OK" = "okay"
 
-# Texts of the tray menu (`alaud app`, D-032). Other packs translate what they need; a missing
+# Texts of the tray menu (`alaud app`). Other packs translate what they need; a missing
 # key falls back to this English text. {placeholders} are filled in by the app.
 [ui]
 voice = "Voice on"

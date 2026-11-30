@@ -1,5 +1,5 @@
 # When a version tag (v*) is pushed: build the package and create the GitHub release with the
-# notes of that version from CHANGELOG.md. Publishing to PyPI comes later (D-030).
+# notes of that version from CHANGELOG.md. Publishing to PyPI comes later.
 name: release
 
 on:

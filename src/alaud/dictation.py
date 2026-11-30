@@ -1,7 +1,7 @@
 """Dictation: microphone → VAD → STT, phrase by phrase, in memory only (never to disk).
 
 Used by `alaud listen` (phrases printed) and by the tray app (phrases joined and copied to the
-clipboard, D-025). With `max_chunk_s` the speech segments are transcribed together, up to that
+clipboard). With `max_chunk_s` the speech segments are transcribed together, up to that
 length, so Whisper sees whole sentences: better words and punctuation than short fragments.
 """
 

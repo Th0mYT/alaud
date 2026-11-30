@@ -1,4 +1,4 @@
-"""Paste the clipboard into the active window, as the paste shortcut would (D-037).
+"""Paste the clipboard into the active window, as the paste shortcut would.
 
 Only the paste shortcut is sent, never Enter: the prompt box the text lands in is where the user
 reviews it. macOS: Cmd+V through Quartz (needs Accessibility, like the push-to-talk key);

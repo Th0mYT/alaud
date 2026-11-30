@@ -1,7 +1,7 @@
-"""Texts of the tray menu, from the `[ui]` section of the language packs (D-015, D-032).
+"""Texts of the tray menu, from the `[ui]` section of the language packs.
 
 English (`languages/en`) is the base: a pack that lacks a key falls back to the English text.
-Not part of the speech core (D-016): the app reads these, the voice never does.
+Not part of the speech core: the app reads these, the voice never does.
 """
 
 from __future__ import annotations

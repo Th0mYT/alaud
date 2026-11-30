@@ -148,8 +148,7 @@ Run `alaud uninstall` first: without alaud, hooks left in `~/.claude/settings.js
 ## Contributing
 Bug reports, tests on Linux and Windows, and new language packs are especially welcome: see
 [CONTRIBUTING.md](CONTRIBUTING.md). [ARCHITECTURE.md](ARCHITECTURE.md) maps the code and its two
-main flows. The decision log is in
-[`docs/DECISIONS.md`](docs/DECISIONS.md) (in Italian).
+main flows.
 
 ## License
 [MIT](LICENSE). Dependencies and voice models keep their own licenses: see

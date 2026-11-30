@@ -3,7 +3,7 @@
 Start: load the listening models (once), pause the voice so the microphone does not hear it,
 play the start tone, listen. Stop: transcribe the last words, play the stop tone, resume the
 voice, copy the text to the clipboard and, if the paste key was held too, paste it into the
-active window (never Enter: the prompt box is the review step, D-037). The outcome is written in
+active window (never Enter: the prompt box is the review step). The outcome is written in
 the shared `TrayState`, and `refresh` tells the tray to redraw.
 
 Every step runs on one worker thread, in order: a key released while the models are still

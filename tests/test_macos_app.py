@@ -1,4 +1,4 @@
-"""The Alaud.app launcher (D-029): Info.plist and C source, without compiling."""
+"""The Alaud.app launcher: Info.plist and C source, without compiling."""
 
 from __future__ import annotations
 

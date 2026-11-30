@@ -26,6 +26,7 @@ config.local.toml
 # Note di lavoro locali, non pubblicate
 /CLAUDE.md
 /docs/ARCHITECTURE.md
+/docs/DECISIONS.md
 /docs/HANDOFF.md
 /docs/RESEARCH.md
 /docs/ROADMAP.md

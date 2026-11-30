@@ -1,6 +1,6 @@
 """Speak text aloud in the background, with immediate interruption.
 
-`Speaker` runs one utterance at a time on a worker thread. The last text wins (D-016):
+`Speaker` runs one utterance at a time on a worker thread. The last text wins:
 a new `speak()` or `stream()`, or a `stop()`, interrupts the current utterance. Text
 can arrive whole or piece by piece; each sentence is spoken as soon as it is complete.
 Audio is never written to disk.

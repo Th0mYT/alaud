@@ -1,15 +1,15 @@
 """The voice service: voice + local server + runtime file, switched on and off together.
 
 Used by `alaud serve` (terminal) and by the tray app. While the service is off there is no
-runtime file, so the Claude Code hooks stay silent and no summary line is requested (D-019).
+runtime file, so the Claude Code hooks stay silent and no summary line is requested.
 
-Above the speech core (whose rule is "the last text wins", D-016) the service adds (D-022):
+Above the speech core (whose rule is "the last text wins") the service adds:
 - a queue: texts are spoken one after the other, none interrupts another;
 - sources (projects): with more than one, the name is spoken first; each can be muted, and the
   muted ones are listed in the runtime file so that the hooks can skip them too;
 - the latest texts, kept in memory only (never written to disk), to read them again;
 - the text being spoken (`current`) and a pause, used while dictating so that the microphone
-  does not hear the voice (D-025).
+  does not hear the voice.
 """
 
 from __future__ import annotations

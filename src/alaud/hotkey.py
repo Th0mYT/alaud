@@ -1,10 +1,10 @@
-"""Global push-to-talk key: hold it to listen, release it to stop (D-027).
+"""Global push-to-talk key: hold it to listen, release it to stop.
 
 The key is watched in every app through `pynput` (macOS, Windows, Linux on X11). On macOS
 the app that launched `alaud` needs the Accessibility and Input Monitoring permissions
-(pynput checks `AXIsProcessTrusted`; Alaud.app gets its own, D-029). A key used in a
+(pynput checks `AXIsProcessTrusted`; Alaud.app gets its own). A key used in a
 combination while held (on an Italian Mac, right Option + ò types @) cancels the dictation
-instead of copying it; the paste key (D-037) does not cancel: it asks to paste the text too.
+instead of copying it; the paste key does not cancel: it asks to paste the text too.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Tray icon (`alaud app`): control the voice without a terminal (D-020, D-025).
+"""Tray icon (`alaud app`): control the voice without a terminal.
 
 `pystray` puts one icon in the menu bar (macOS), the notification area (Windows) or the system
 tray (Linux). The app drives a `VoiceService` (server, runtime file and hooks are shared with
@@ -74,7 +74,7 @@ def hide_from_dock() -> None:
 
 class TrayIcon(pystray.Icon):  # type: ignore[misc]
     """On macOS the image is a template, coloured by the system for the light or dark menu bar.
-    pystray has no option for it: this relies on its internal `_assert_image` (D-025)."""
+    pystray has no option for it: this relies on its internal `_assert_image`."""
 
     def _assert_image(self) -> None:
         super()._assert_image()

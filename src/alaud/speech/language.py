@@ -1,4 +1,4 @@
-"""Language packs: everything that depends on the language of the voice (D-015).
+"""Language packs: everything that depends on the language of the voice.
 
 English is the core language of the project: the technical vocabulary of Claude Code is
 English everywhere, and `languages/core.toml` holds the English rules shared by every

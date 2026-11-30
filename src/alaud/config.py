@@ -104,7 +104,7 @@ class PathsConfig:
 
 @dataclass(frozen=True)
 class AdapterConfig:
-    """One `[[adapters]]` entry: an LLM the app gives a voice to (D-023)."""
+    """One `[[adapters]]` entry: an LLM the app gives a voice to."""
 
     type: str
     name: str

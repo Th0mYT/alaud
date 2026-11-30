@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 APP_DIR = "alaud"
-LEGACY_APP_DIR = "claude-voice-local"  # name before the rename (D-030)
+LEGACY_APP_DIR = "claude-voice-local"  # name before the rename
 SOURCE_ROOT = Path(__file__).resolve().parents[2]
 BUNDLED_DATA = Path(__file__).resolve().parent / "_data"
 CONFIG_FILE = "config.toml"

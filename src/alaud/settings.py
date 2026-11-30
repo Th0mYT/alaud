@@ -1,7 +1,7 @@
 """Quick settings chosen from the tray (language, voice, speed) and saved in the override file.
 
 The override file is edited line by line, so that the user's comments and layout stay as they
-are (D-025): a key is replaced inside its section, otherwise added to the section, otherwise
+are: a key is replaced inside its section, otherwise added to the section, otherwise
 the section is added at the end. The result is validated by loading the configuration again;
 if it is invalid, the previous text is put back.
 """

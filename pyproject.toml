@@ -20,15 +20,15 @@ classifiers = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    # sherpa-onnx 2.x takes phonemes from us (D-014); core ships libonnxruntime.dylib and is
-    # declared explicitly because the sdist metadata of sherpa-onnx may omit it (D-010).
+    # sherpa-onnx 2.x takes phonemes from us; core ships libonnxruntime.dylib and is
+    # declared explicitly because the sdist metadata of sherpa-onnx may omit it.
     "sherpa-onnx>=2,<3",
     "sherpa-onnx-core>=2,<3",
     "espeakng-loader",
     "cmudict",
     "wordfreq",
     "sounddevice>=0.5",
-    # tray icon (`alaud app`, D-020): macOS, Windows, Linux; Pillow draws the icon
+    # tray icon (`alaud app`): macOS, Windows, Linux; Pillow draws the icon
     "pystray>=0.19",
     "pillow>=10",
     "pynput>=1.8",

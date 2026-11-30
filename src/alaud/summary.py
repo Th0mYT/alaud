@@ -1,4 +1,4 @@
-"""The text to speak from an LLM reply, for any adapter (D-023).
+"""The text to speak from an LLM reply, for any adapter.
 
 The LLM is asked (only while the voice is on) to end its reply with one line starting with the
 language pack's `[summary] marker`; that line is what gets spoken. Without it, the beginning of

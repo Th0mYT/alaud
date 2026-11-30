@@ -1,11 +1,11 @@
-# Pacchetto di lingua: italiano (D-015).
+# Pacchetto di lingua: italiano.
 # L'inglese è la lingua di base del progetto (lessico tecnico, CMU, `languages/core.toml`);
 # questo file dice come la voce italiana legge il testo, inglese compreso.
 # Il testo passa, in ordine, da: [symbols] → [words] → regole per i termini tecnici
 # (sigle, nomi di variabili, nomi di file, versioni) che usano [letters] e [spoken];
 # le parole inglesi si leggono con [english].
 #
-# Si prova con: uv run cvl say "testo"   (confronto senza regole: --raw)
+# Si prova con: uv run alaud say "testo"   (confronto senza regole: --raw)
 # Frasi di controllo: uv run scripts/check_pronunciation.py [--speak] [--ipa]
 # Le pronunce sono una prima stesura: da tarare a orecchio.
 
@@ -24,9 +24,9 @@ say_voice = "Alice"
 # parole inglesi); deve produrre una sola parola fonetica.
 filler_word = "casa"
 
-# Riassunto chiesto all'LLM, per qualsiasi adattatore (D-023; non usato dal nucleo vocale, D-016).
+# Riassunto chiesto all'LLM, per qualsiasi adattatore (non usato dal nucleo vocale).
 [summary]
-# Prefisso della riga di riassunto che l'LLM scrive quando la voce è attiva (D-006).
+# Prefisso della riga di riassunto che l'LLM scrive quando la voce è attiva.
 marker = "Riassunto vocale:"
 # Istruzione data all'LLM solo a voce accesa (hook del prompt o prompt di sistema); deve citare marker.
 instruction = "Voce attiva: termina la risposta con una sola riga che inizia con \"Riassunto vocale:\", seguita da una o due frasi brevi in prosa semplice (niente markdown, codice, elenchi o percorsi), da leggere ad alta voce."
@@ -186,7 +186,7 @@ Z = "zèta"
 
 [english]
 # Parole inglesi lette con i suoni dell'italiano, dalla pronuncia del CMU Pronouncing
-# Dictionary (D-014). Nei nomi di variabili, funzioni e file una parola è inglese se è in CMU;
+# Dictionary. Nei nomi di variabili, funzioni e file una parola è inglese se è in CMU;
 # nella frase deve anche essere frequente in inglese (zipf ≥ min_zipf_en) e più frequente
 # in inglese che in italiano di almeno prose_margin (frequenze di wordfreq, scala zipf).
 # Il dizionario [words] ha sempre la precedenza.
@@ -251,7 +251,7 @@ y = "i"
 default = "e"
 
 
-# Testi del menu dell'icona (`alaud app`, D-032); una chiave mancante usa il testo inglese.
+# Testi del menu dell'icona (`alaud app`); una chiave mancante usa il testo inglese.
 [ui]
 voice = "Voce attiva"
 listen = "Avvia ascolto"

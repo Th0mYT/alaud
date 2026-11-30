@@ -1,4 +1,4 @@
-"""Alaud.app: a small macOS launcher for `alaud app`, created by `alaud setup` (D-029, D-035).
+"""Alaud.app: a small macOS launcher for `alaud app`, created by `alaud setup`.
 
 The bundle holds a tiny C program that starts the installed `alaud app` as a child process and
 waits for it. Staying the parent keeps the app as the "responsible process", so macOS grants
@@ -36,7 +36,7 @@ MICROPHONE_REASON = (
     "and is not saved."
 )
 
-LAUNCHER_C = r"""// Alaud launcher: runs `alaud app` as a child process and waits for it (D-029).
+LAUNCHER_C = r"""// Alaud launcher: runs `alaud app` as a child process and waits for it.
 #include <fcntl.h>
 #include <signal.h>
 #include <spawn.h>

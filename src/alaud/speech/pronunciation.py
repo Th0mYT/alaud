@@ -29,7 +29,7 @@ SPACES = re.compile(r"[ \t]+")
 ENGLISH_START = "\ue000"
 ENGLISH_END = "\ue001"
 ENGLISH_WORD = re.compile(f"{ENGLISH_START}(.*?){ENGLISH_END}")
-# Dictionary value meaning "read this word (or phrase) as English" (D-014).
+# Dictionary value meaning "read this word (or phrase) as English".
 ENGLISH_DIRECTIVE = "@en"
 # A word followed by an apostrophe is an elision of the voice's language (Italian all'endpoint).
 APOSTROPHES = frozenset("'’")

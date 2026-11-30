@@ -5,7 +5,7 @@
 
 [language]
 # Language of the voice, speech recognition, summaries and menu: a folder in `languages/`
-# (language pack, D-015). Available: "en", "it".
+# (language pack). Available: "en", "it".
 code = "en"
 
 [audio]
@@ -25,7 +25,7 @@ threshold = 0.5
 min_silence_ms = 600
 
 [stt]
-# Model name in the manifest; chosen with scripts/compare_stt.py (D-017).
+# Model name in the manifest; chosen with scripts/compare_stt.py.
 model = "whisper-turbo"
 # Compute threads for transcription.
 num_threads = 4
@@ -72,10 +72,10 @@ port = 0
 hook_timeout_ms = 300
 
 [hotkey]
-# Push-to-talk key of `alaud app` (D-027): hold it to listen, release it to copy the text to
+# Push-to-talk key of `alaud app`: hold it to listen, release it to copy the text to
 # the clipboard. A pynput key name (`alt_r` = right Option/Alt, `f5`, `ctrl_r`…) or a single
 # character. Empty = off. Pressing another key while holding it (e.g. Option+key for a symbol)
-# cancels the dictation. On macOS the app that starts `alaud app` (Alaud.app, D-029, or the
+# cancels the dictation. On macOS the app that starts `alaud app` (Alaud.app, or the
 # terminal) needs the Accessibility and Input Monitoring permissions. Do not use Space
 # (Claude Code's `/voice`).
 push_to_talk = "alt_r"
@@ -99,7 +99,7 @@ languages = ""
 # File with port and token, written at app start with mode 600; empty = the user state folder.
 runtime_file = ""
 
-# Adapters: the LLMs the app gives a voice to (D-023). One [[adapters]] entry each; an
+# Adapters: the LLMs the app gives a voice to. One [[adapters]] entry each; an
 # [[adapters]] list in your own config file replaces this one entirely.
 #   type    = adapter type: "claude_code" (Claude Code hooks)
 #   name    = name shown in the menu, unique

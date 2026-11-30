@@ -1,4 +1,4 @@
-"""The speech core stays independent of the application (D-016)."""
+"""The speech core stays independent of the application."""
 
 from __future__ import annotations
 
