@@ -3,6 +3,12 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+### Removed
+- The optional Piper voices (*lessac*, *paola*, *riccardo*): the licenses of their datasets are unclear
+  or research-only. Piper models are still supported for voices you add yourself. If one of them is
+  your `[tts] voice`, choose another in Settings → Voice before running `alaud setup` again.
+
 ## [0.1.0] - 2026-11-30
 First public release.
 

@@ -19,34 +19,17 @@ archive = "none"
 size_bytes = 643854
 sha256 = "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6"
 
-[[model]]
-name = "piper-it-paola-medium"
-purpose = "tts"
-url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-it_IT-paola-medium.tar.bz2"
-archive = "tar.bz2"
-size_bytes = 67221173
-sha256 = "7541f75778afa164e44e34baaef63befad7698595df26a95ca944b63ef1a16b4"
-language = "it"
+# A single-voice Piper model can be added too; check the license of the voice and its dataset first:
+#   [[model]]
+#   name = "piper-<language>-<voice>"
+#   purpose = "tts"
+#   url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/<archive>.tar.bz2"
+#   archive = "tar.bz2"
+#   size_bytes = 0
+#   sha256 = ""
+#   language = "<language>"
 
-[[model]]
-name = "piper-it-riccardo-x-low"
-purpose = "tts"
-url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-it_IT-riccardo-x_low.tar.bz2"
-archive = "tar.bz2"
-size_bytes = 26496614
-sha256 = "8ad0791558ae2b3e96054fc5756ae3ae2f6457fb1765bc01f43bbab85e0a7021"
-language = "it"
-
-[[model]]
-name = "piper-en-lessac-medium"
-purpose = "tts"
-url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-lessac-medium.tar.bz2"
-archive = "tar.bz2"
-size_bytes = 67230653
-sha256 = "9e3febfacf0abf4270172d2958bcec246032b7e88efc2720840cc80c93de334e"
-language = "en"
-
-# Kokoro multi-language: many voices in one model, more natural than Piper.
+# Kokoro multi-language: many voices in one model.
 # Voice ids from the model's metadata (speaker2id).
 [[model]]
 name = "kokoro-multi-lang-v1_0"

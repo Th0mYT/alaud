@@ -13,7 +13,7 @@ on your computer: the audio never leaves it.
 <!-- demo: docs/media/demo.gif (30–60 s: dictate with the hotkey, Claude answers, summary read aloud) -->
 
 ## Why
-- **Private.** Speech-to-text (Whisper via sherpa-onnx) and text-to-speech (Piper, Kokoro) run
+- **Private.** Speech-to-text (Whisper via sherpa-onnx) and text-to-speech (Kokoro) run
   locally. No cloud speech service, no audio or transcripts written to disk.
 - **Hands and eyes free.** While Claude works you can look away: you hear a one- or two-sentence
   summary of each reply instead of the whole reply read out.
@@ -26,7 +26,7 @@ on your computer: the audio never leaves it.
 ```
  you ──hold key──▶ microphone ─▶ VAD + Whisper (local) ─▶ clipboard ─▶ Claude Code prompt (you send it)
                                                                           │
- speaker ◀── Piper / Kokoro (local) ◀── alaud app (127.0.0.1 + token) ◀── Stop hook (summary line)
+ speaker ◀────────── Kokoro (local) ◀── alaud app (127.0.0.1 + token) ◀── Stop hook (summary line)
 ```
 - While the voice is on, the `UserPromptSubmit` hook asks Claude to end each reply with a short
   `Voice summary:` line; the `Stop` hook sends that line to the tray app, which reads it aloud.
@@ -72,30 +72,30 @@ The default voices are Kokoro *heart* (English) and *nicola* (Italian), both in 
 **Change voice:** tray icon → Settings → Voice. It lists the downloaded voices of the current
 language. To hear one first: `alaud say "Hello there" --voice kokoro-multi-lang-v1_0:af_bella`.
 
-| Language | Kokoro (installed by `alaud setup`) | Piper (lighter, optional) |
-|---|---|---|
-| English | `kokoro-multi-lang-v1_0:` + `af_heart`, `af_bella`, `am_michael`, `bm_george` | `piper-en-lessac-medium` |
-| Italian | `kokoro-multi-lang-v1_0:` + `im_nicola`, `if_sara` | `piper-it-paola-medium`, `piper-it-riccardo-x-low` |
+| Language | Voices (installed by `alaud setup`) |
+|---|---|
+| English | `kokoro-multi-lang-v1_0:` + `af_heart`, `af_bella`, `am_michael`, `bm_george` |
+| Italian | `kokoro-multi-lang-v1_0:` + `im_nicola`, `if_sara` |
 
-**Install an optional voice:** put its name in your `config.toml` (see
-[Configuration](#configuration)), run `alaud setup` to download it, then restart alaud. The name must
-belong to the configured language:
+The choice is saved in your `config.toml` (see [Configuration](#configuration)), where you can also
+write it by hand; restart alaud afterwards. The voice must belong to the configured language:
 
 ```toml
 [language]
 code = "en"
 
 [tts]
-voice = "piper-en-lessac-medium"   # "" = the language's default voice
+voice = "kokoro-multi-lang-v1_0:af_bella"   # "" = the language's default voice
 ```
 
 **Add a voice that is not listed:** it goes in `models.toml`, in a clone of this repository.
 - *Another Kokoro voice* is already in the downloaded model: add its name and id to `speakers`, under
   the language it speaks. For example, English *emma* is id 21:
   `en = { af_heart = 3, …, bf_emma = 21 }`.
-- *Another Piper voice:* copy a `[[model]]` entry and change its name, language, URL, size and SHA-256
-  (from the [sherpa-onnx voices](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models)). Check
-  the voice's license first.
+- *A Piper voice* (lighter): fill in the template in `models.toml` with the name, language, URL, size
+  and SHA-256 (from the [sherpa-onnx voices](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models)),
+  and set it as `[tts] voice`. Check the license of the voice and of its dataset first: alaud lists
+  none because several have unclear or research-only terms.
 
 Then install your clone with `uv tool install --force --reinstall .`, run `alaud setup` if the voice
 needs a download, restart alaud and choose the voice.

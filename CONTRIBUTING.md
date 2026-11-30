@@ -8,7 +8,7 @@ the threads.
 ```sh
 git clone https://github.com/Th0mYT/alaud && cd alaud
 uv sync
-uv run scripts/download_models.py --only piper-en-lessac-medium   # into ./models (not versioned); --list shows all
+uv run scripts/download_models.py --only kokoro-multi-lang-v1_0   # into ./models (not versioned); --list shows all
 uv run alaud say "hello" --language en
 ```
 From a clone, personal overrides go in `config.local.toml` (git-ignored); defaults and their

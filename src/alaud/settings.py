@@ -146,7 +146,7 @@ def current_voice(config: Config) -> str:
 
 
 def voice_label(name: str, language: str) -> str:
-    """'piper-it-paola-medium' → 'paola-medium (Piper)';
+    """'piper-it-name-medium' → 'name-medium (Piper)';
     'kokoro-multi-lang-v1_0:im_nicola' → 'nicola (Kokoro)'."""
     from alaud.speech_config import split_voice
 

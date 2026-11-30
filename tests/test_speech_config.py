@@ -33,7 +33,7 @@ def test_multi_voice_model_name_gives_folder_and_speaker() -> None:
         "kokoro-multi-lang-v1_0",
         "im_nicola",
     )
-    assert split_voice("piper-it-paola-medium") == ("piper-it-paola-medium", "")
+    assert split_voice("piper-it-name-medium") == ("piper-it-name-medium", "")
     config = load_config()
     tts = dataclasses.replace(config.tts, voice="kokoro-multi-lang-v1_0:im_nicola")
     settings = speech_settings(dataclasses.replace(config, tts=tts))
@@ -52,11 +52,11 @@ def test_other_language_uses_its_own_voice() -> None:
     config = dataclasses.replace(
         config,
         language=dataclasses.replace(config.language, code="it"),
-        tts=dataclasses.replace(config.tts, voice="piper-it-paola-medium"),
+        tts=dataclasses.replace(config.tts, voice="piper-it-name-medium"),
     )
-    assert chosen_voice(config) == "piper-it-paola-medium"
-    assert chosen_voice(config, "it") == "piper-it-paola-medium"
-    assert chosen_voice(config, "en") == ""  # the English pack's voice, not paola
+    assert chosen_voice(config) == "piper-it-name-medium"
+    assert chosen_voice(config, "it") == "piper-it-name-medium"
+    assert chosen_voice(config, "en") == ""  # the English pack's voice, not the Italian one
     assert chosen_voice(config, "en", "kokoro-multi-lang-v1_0:af_heart").endswith("af_heart")
 
 

@@ -10,7 +10,7 @@ or `scripts/download_models.py`. Each keeps its own license.
 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), sherpa-onnx-core | speech recognition and synthesis runtime | Apache-2.0 |
 | [espeakng-loader](https://pypi.org/project/espeakng-loader/) (ships [espeak-ng](https://github.com/espeak-ng/espeak-ng)) | phonemes for the voice's language | espeak-ng: GPL-3.0-or-later |
 | [cmudict](https://pypi.org/project/cmudict/) | pronunciation of English words | GPL-3.0-or-later (package metadata) |
-| [wordfreq](https://github.com/rspeer/wordfreq) | word frequencies | Apache-2.0 (code); data under its own terms |
+| [wordfreq](https://github.com/rspeer/wordfreq) | word frequencies | Apache-2.0 (code); CC-BY-SA-4.0 (data, with the credits in its README) |
 | [sounddevice](https://github.com/spatialaudio/python-sounddevice) | audio input and output (PortAudio) | MIT |
 | [pystray](https://github.com/moses-palmer/pystray) | tray icon | LGPL-3.0 |
 | [pynput](https://github.com/moses-palmer/pynput) | push-to-talk key | LGPL-3.0 |
@@ -27,8 +27,7 @@ comply with the GPL for that bundle.
 | Whisper large-v3-turbo (sherpa-onnx export) | speech recognition | MIT |
 | Parakeet TDT 0.6B v3 (sherpa-onnx export, optional) | speech recognition | CC-BY-4.0 |
 | Kokoro multi-lang v1.0 (default voices) | speech synthesis | Apache-2.0 |
-| Piper voices (optional: `it_IT` paola, riccardo; `en_US` lessac) | speech synthesis | per voice: see the `MODEL_CARD` in each model folder and the dataset it links to |
 
-The Piper `en_US-lessac` voice is trained on the Blizzard 2013 Lessac dataset, whose
-[license](https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html)
-restricts some uses: read it before using that voice beyond personal use.
+Parakeet TDT 0.6B v3 is by NVIDIA; alaud downloads the int8 ONNX conversion made by sherpa-onnx.
+
+alaud lists no Piper voice: each one has its own dataset license, to be checked by whoever adds it.

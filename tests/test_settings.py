@@ -78,13 +78,10 @@ def test_voices_and_languages_follow_the_downloads(tmp_path: Path) -> None:
     )
     assert settings.downloaded_voices(config, "it") == []
     assert settings.languages(config) == []
-    (tmp_path / "piper-it-paola-medium").mkdir()
     (tmp_path / "whisper-turbo").mkdir()  # not a voice
-    assert settings.downloaded_voices(config, "it") == ["piper-it-paola-medium"]
-    assert settings.languages(config) == [("it", "Italiano")]
+    assert settings.downloaded_voices(config, "it") == []
     (tmp_path / "kokoro-multi-lang-v1_0").mkdir()
     assert settings.downloaded_voices(config, "it") == [
-        "piper-it-paola-medium",
         "kokoro-multi-lang-v1_0:im_nicola",
         "kokoro-multi-lang-v1_0:if_sara",
     ]
@@ -96,7 +93,26 @@ def test_voices_and_languages_follow_the_downloads(tmp_path: Path) -> None:
     ]
 
 
+def test_single_voice_model_is_listed_for_its_language(tmp_path: Path) -> None:
+    manifest = tmp_path / "models.toml"
+    manifest.write_text(
+        '[[model]]\nname = "piper-it-name-medium"\npurpose = "tts"\n'
+        'url = "https://example.com/voice.tar.bz2"\narchive = "tar.bz2"\n'
+        'size_bytes = 0\nsha256 = ""\nlanguage = "it"\n',
+        encoding="utf-8",
+    )
+    config = load_config()
+    paths = dataclasses.replace(
+        config.paths, models_dir=str(tmp_path), models_manifest=str(manifest)
+    )
+    config = dataclasses.replace(config, paths=paths)
+    (tmp_path / "piper-it-name-medium").mkdir()
+    assert settings.downloaded_voices(config, "it") == ["piper-it-name-medium"]
+    assert settings.downloaded_voices(config, "en") == []
+    assert settings.languages(config) == [("it", "Italiano")]
+
+
 def test_voice_label() -> None:
-    assert settings.voice_label("piper-it-paola-medium", "it") == "paola-medium (Piper)"
+    assert settings.voice_label("piper-it-name-medium", "it") == "name-medium (Piper)"
     assert settings.voice_label("kokoro-multi-lang-v1_0:im_nicola", "it") == "nicola (Kokoro)"
     assert settings.voice_label("other", "it") == "other"
