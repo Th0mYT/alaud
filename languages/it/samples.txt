@@ -1,0 +1,20 @@
+# Frasi di controllo della pronuncia: imitano i riassunti vocali di Claude Code.
+# Una per riga; le righe con # sono ignorate. Criterio di uscita: tutte pronunciate bene.
+Ho aggiornato il file di configurazione e tutti i test passano.
+Ho trovato tre errori di mypy in config.py: li correggo e rilancio pytest.
+Ho fatto il commit e aperto la pull request #12 su GitHub.
+Il merge sul branch main è riuscito, nessun conflitto.
+La funzione load_config ora rifiuta le chiavi sconosciute.
+Ho rinominato la classe PiperBackend e aggiornato i test.
+Il server ascolta su HTTP in locale; la chiamata API risponde in 350 ms.
+Ho aggiornato sherpa-onnx alla versione 1.13.8 e Claude Code alla v2.1.314.
+Il modello pesa 61 MB e il download è al 100%.
+Ho modificato README.md e pyproject.toml.
+Il deploy è fallito per un timeout: vuoi che riprovi?
+Ho aggiunto un hook Stop che invia la risposta all'endpoint locale.
+Il JSON di risposta contiene il token, l'URL e lo stato OK.
+Ho letto il CLAUDE.md del progetto e seguito le istruzioni.
+La build è passata; restano due warning di ruff nel workflow di CI.
+Ho fatto il rebase sul branch develop e risolto il conflitto in speaker.py.
+Il refactoring di create_backend → load_normalizer è completo.
+Attenzione: lo script cancella la cartella build. Confermi?

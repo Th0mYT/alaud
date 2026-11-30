@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Modelli scaricati (grandi, non versionati)
+models/
+
+# Dati locali e debug (possono contenere audio o trascrizioni)
+debug/
+*.wav
+*.log
+
+# Configurazione locale con token
+config.local.toml
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+
+# Note di lavoro locali, non pubblicate
+/CLAUDE.md
+/docs/ARCHITECTURE.md
+/docs/HANDOFF.md
+/docs/RESEARCH.md
+/docs/ROADMAP.md
+/docs/launch/

@@ -1,0 +1,114 @@
+# alaud configuration: the single source of default values.
+# To change a value, copy only the keys you need into your own config file (`alaud config`
+# shows where it is; from a source checkout, `config.local.toml`, ignored by git): it overrides
+# this file key by key. The ALAUD_CONFIG environment variable can name a different file.
+
+[language]
+# Language of the voice, speech recognition, summaries and menu: a folder in `languages/`
+# (language pack, D-015). Available: "en", "it".
+code = "en"
+
+[audio]
+# Sample rate in Hz; the VAD and STT models expect 16 kHz.
+sample_rate = 16000
+# Input device; empty = the system's default microphone.
+input_device = ""
+# Output device; empty = the system's default speakers.
+output_device = ""
+
+[vad]
+# Model name in the `models.toml` manifest.
+model = "silero-vad"
+# Speech probability threshold (0-1).
+threshold = 0.5
+# Silence, in milliseconds, that ends a speech segment.
+min_silence_ms = 600
+
+[stt]
+# Model name in the manifest; chosen with scripts/compare_stt.py (D-017).
+model = "whisper-turbo"
+# Compute threads for transcription.
+num_threads = 4
+# Execution provider: "cpu" or "coreml".
+provider = "cpu"
+# Load the listening models when `alaud app` starts, so the first dictation starts at once
+# (uses memory even if you never dictate).
+preload = true
+# Dictation in `alaud app`: speech pieces separated by pauses are transcribed together, up to
+# this many seconds, to give Whisper context (words and punctuation). Whisper handles at most
+# 30 s at a time. 0 = each piece on its own, like `alaud listen`.
+max_chunk_s = 25.0
+
+[tts]
+# Speech engine: "sherpa" (Piper/Kokoro via sherpa-onnx) or "say" (macOS).
+engine = "sherpa"
+# Voice (name in `models.toml`, or `model:speaker` for Kokoro); empty = the language pack's.
+voice = ""
+# Speaking speed (1.0 = normal).
+speed = 1.0
+# `say` voice used as a fallback; empty = the language pack's.
+fallback_say_voice = ""
+# CPU threads used by sherpa-onnx synthesis.
+num_threads = 4
+# sherpa-onnx execution provider: "cpu" or "coreml" (coreml untested with VITS models).
+provider = "cpu"
+# Length, in milliseconds, of each audio block sent to the speakers.
+# Also the longest delay before speech stops after a stop command.
+block_ms = 20
+
+[summary]
+# Maximum number of characters read aloud.
+max_chars = 400
+# Summaries kept in the "Recent summaries" menu (in memory only, never on disk).
+history = 10
+
+[server]
+# Listening address: must be loopback (a core principle).
+host = "127.0.0.1"
+# Port; 0 = chosen automatically and written to `runtime.json` at start.
+port = 0
+# How long a hook waits for the app's answer, in milliseconds: the app answers at once when it
+# is running, so a short wait keeps Claude Code from stalling when it is not.
+hook_timeout_ms = 300
+
+[hotkey]
+# Push-to-talk key of `alaud app` (D-027): hold it to listen, release it to copy the text to
+# the clipboard. A pynput key name (`alt_r` = right Option/Alt, `f5`, `ctrl_r`…) or a single
+# character. Empty = off. Pressing another key while holding it (e.g. Option+key for a symbol)
+# cancels the dictation. On macOS the app that starts `alaud app` (Alaud.app, D-029, or the
+# terminal) needs the Accessibility and Input Monitoring permissions. Do not use Space
+# (Claude Code's `/voice`).
+push_to_talk = "alt_r"
+# Hold this key too, before or while speaking, to paste the text into the active window (meant for
+# the terminal where Claude Code runs) besides copying it. Enter is never pressed: you review the
+# text in the prompt and send it yourself. Empty = off.
+paste = "shift_r"
+# A short sound when the microphone opens (rising tone: speak) and closes (falling tone),
+# also for dictation from the menu.
+sounds = true
+
+[paths]
+# Empty = the system's standard folder (see `src/alaud/paths.py`). A relative path is relative
+# to the project root (source checkout) or to the user config folder (installed app).
+# Models folder; empty = the project's `models/` (source checkout) or the user data folder.
+models_dir = ""
+# Models manifest; empty = the one shipped with the app.
+models_manifest = ""
+# Language packs (one folder per language); empty = those shipped with the app.
+languages = ""
+# File with port and token, written at app start with mode 600; empty = the user state folder.
+runtime_file = ""
+
+# Adapters: the LLMs the app gives a voice to (D-023). One [[adapters]] entry each; an
+# [[adapters]] list in your own config file replaces this one entirely.
+#   type    = adapter type: "claude_code" (Claude Code hooks)
+#   name    = name shown in the menu, unique
+#   enabled = on or off
+#   summary = ask the LLM for a summary line to read aloud (marker and instruction in the
+#             [summary] section of the language pack); if false, the start of the reply is read
+#   [adapters.options] = keys specific to the type (none for "claude_code")
+[[adapters]]
+type = "claude_code"
+name = "Claude Code"
+enabled = true
+summary = true

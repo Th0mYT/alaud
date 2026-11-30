@@ -1,0 +1,22 @@
+name: New language
+description: Propose or ask for a language pack
+labels: [language]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language and code
+      placeholder: German (de)
+    validations:
+      required: true
+  - type: textarea
+    id: voice
+    attributes:
+      label: Voice and checks
+      description: Which voice model (Piper, Kokoro…) and what you listened to. See CONTRIBUTING.md, "Adding a language".
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - label: I am a native speaker and can check the pronunciation

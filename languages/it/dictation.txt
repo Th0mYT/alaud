@@ -1,0 +1,10 @@
+Apri il file config.toml e cambia la porta del server.
+Lancia i test con pytest e dimmi quali falliscono.
+Fai il commit delle modifiche e poi apri una pull request.
+Aggiungi un endpoint che restituisce lo stato in JSON.
+Rinomina la funzione load_config in read_config.
+Controlla perché il deploy su main non è partito.
+Il branch develop ha un conflitto nel merge, risolvilo tu.
+Scrivi un hook che legge la risposta e la manda al server locale.
+Aggiorna il README con i comandi per installare le dipendenze con uv.
+Usa async e await invece delle callback nel modulo audio.

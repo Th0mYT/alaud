@@ -1,0 +1,83 @@
+[project]
+name = "alaud"
+version = "0.1.0"
+description = "Local voice for Claude Code: speech-to-text and text-to-speech that never leave your computer"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Th0mYT" }]
+keywords = ["claude-code", "voice", "speech-to-text", "text-to-speech", "local-first", "privacy"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: MacOS X",
+    "Intended Audience :: Developers",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+requires-python = ">=3.12"
+dependencies = [
+    # sherpa-onnx 2.x takes phonemes from us (D-014); core ships libonnxruntime.dylib and is
+    # declared explicitly because the sdist metadata of sherpa-onnx may omit it (D-010).
+    "sherpa-onnx>=2,<3",
+    "sherpa-onnx-core>=2,<3",
+    "espeakng-loader",
+    "cmudict",
+    "wordfreq",
+    "sounddevice>=0.5",
+    # tray icon (`alaud app`, D-020): macOS, Windows, Linux; Pillow draws the icon
+    "pystray>=0.19",
+    "pillow>=10",
+    "pynput>=1.8",
+]
+
+[project.urls]
+Homepage = "https://github.com/Th0mYT/alaud"
+Issues = "https://github.com/Th0mYT/alaud/issues"
+Changelog = "https://github.com/Th0mYT/alaud/blob/main/CHANGELOG.md"
+
+[project.scripts]
+alaud = "alaud.cli:main"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/alaud"]
+
+# resources the installed app needs; found at runtime by `alaud.paths` (alaud/_data)
+[tool.hatch.build.targets.wheel.force-include]
+"config.toml" = "alaud/_data/config.toml"
+"models.toml" = "alaud/_data/models.toml"
+"languages" = "alaud/_data/languages"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+mypy_path = "src"
+files = ["src", "scripts", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[[tool.mypy.overrides]]
+module = ["sherpa_onnx", "sounddevice", "pystray", "PIL", "PIL.*", "AppKit", "PyObjCTools", "PyObjCTools.*", "espeakng_loader", "cmudict", "wordfreq", "wordfreq.*", "pynput", "pynput.*", "HIServices", "Quartz"]
+ignore_missing_imports = true

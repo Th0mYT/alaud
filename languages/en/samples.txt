@@ -1,0 +1,13 @@
+# Control phrases for the pronunciation (one per line; lines with # are ignored).
+I updated the config file and all tests pass.
+I found three mypy errors in config.py: fixing them and running pytest again.
+I committed and opened pull request #12 on GitHub.
+The merge into main succeeded, no conflicts.
+The load_config function now rejects unknown keys.
+I renamed the PiperBackend class and updated the tests.
+The server listens on HTTP locally; the API call responds in 350 ms.
+I updated sherpa-onnx to version 1.13.8 and Claude Code to v2.1.314.
+The model is 61 MB and the download is at 100%.
+I edited README.md and pyproject.toml.
+The deploy failed with a timeout: should I retry?
+The refactoring of create_backend → load_normalizer is complete.

@@ -1,0 +1,127 @@
+# Language pack: English, the default language and the base for the others.
+# No [english] section: in English, technical terms need no adaptation; espeak-ng reads them
+# with the English voice.
+# Check phrases: uv run scripts/check_pronunciation.py --language en [--speak] [--ipa]
+
+[language]
+name = "English"
+espeak_voice = "en-us"
+code = "en"
+voice = "kokoro-multi-lang-v1_0:af_heart"
+say_voice = "Samantha"
+filler_word = "house"
+
+# Summary asked of the LLM, for any adapter (D-023; not used by the speech core, D-016).
+[summary]
+# Prefix of the summary line the LLM writes when voice is on (D-006).
+marker = "Voice summary:"
+# Instruction given to the LLM only while the voice is on (prompt hook or system prompt); must quote marker.
+instruction = "Voice on: end the reply with a single line starting with \"Voice summary:\", followed by one or two short sentences of plain prose (no markdown, code, lists or paths), to be read aloud."
+# Said before the summary when more than one project is active.
+project = "Project {name}."
+
+[spoken]
+dot = "dot"
+version = "version"
+max_spelled_length = 5
+
+[letters]
+A = "eigh"
+B = "bee"
+C = "see"
+D = "dee"
+E = "ee"
+F = "eff"
+G = "gee"
+H = "aitch"
+I = "eye"
+J = "jay"
+K = "kay"
+L = "el"
+M = "em"
+N = "en"
+O = "oh"
+P = "pee"
+Q = "cue"
+R = "ar"
+S = "ess"
+T = "tee"
+U = "you"
+V = "vee"
+W = "double you"
+X = "ex"
+Y = "why"
+Z = "zee"
+
+[symbols]
+"->" = ", "
+"=>" = ", "
+"→" = ", "
+"←" = ", "
+" - " = ", "
+" – " = ", "
+" — " = ", "
+"/" = ", "
+"%" = " percent"
+"&" = " and "
+"+" = " plus "
+"#" = " number "
+"`" = ""
+"*" = ""
+"~" = " about "
+
+[words]
+# Estensioni, strumenti e sigle lette come parole (le altre sigle si leggono lettera per lettera).
+"py" = "pie"
+"pytest" = "pie test"
+"mypy" = "my pie"
+"pyproject" = "pie project"
+"toml" = "tommel"
+"yaml" = "yammel"
+"uv" = "you vee"
+"github" = "git hub"
+"ollama" = "oh lama"
+"onnx" = "onyx"
+"macOS" = "mac oh ess"
+"sha" = "shah"
+"ms" = "milliseconds"
+"KB" = "kilobytes"
+"MB" = "megabytes"
+"GB" = "gigabytes"
+"JSON" = "jason"
+"README" = "read me"
+"OK" = "okay"
+
+# Texts of the tray menu (`alaud app`, D-032). Other packs translate what they need; a missing
+# key falls back to this English text. {placeholders} are filled in by the app.
+[ui]
+voice = "Voice on"
+listen = "Start listening"
+listen_stop = "Stop listening and copy"
+listen_missing = "Start listening (needs alaud setup --listen)"
+stop_speaking = "Stop speaking"
+quit = "Quit"
+projects = "Projects"
+recent = "Recent summaries"
+dictation = "Last dictation"
+settings = "Settings"
+language = "Language"
+tts_voice = "Voice"
+speed = "Speed"
+none = "(none)"
+status_off = "Voice off"
+status_on = "Voice on"
+status_reading = "Voice on · speaking"
+status_loading = "Loading the voice…"
+status_listen_loading = "Loading listening…"
+status_listening = "Listening…"
+status_transcribing = "Transcribing…"
+status_copied = "Dictation copied to the clipboard"
+status_pasted = "Dictation pasted"
+status_nothing_heard = "Nothing heard"
+status_cancelled = "Dictation cancelled: {pressed} was pressed too"
+status_no_keyboard = "Push-to-talk key inactive, missing: {missing}"
+error = "Error: {error}"
+accessibility = "Accessibility"
+input_monitoring = "Input Monitoring"
+and = " and "

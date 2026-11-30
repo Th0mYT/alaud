@@ -1,0 +1,15 @@
+# English rules shared by every language pack.
+# Claude Code's technical vocabulary is English, so these rules apply whatever the voice's
+# language. Word pronunciations come from the CMU Pronouncing Dictionary (`cmudict` package).
+
+[english.suffixes]
+# Words missing from CMU: look up the base form (also with a final "e" or without a doubled
+# consonant) and add the ARPAbet phonemes of the suffix ("normalizer" → normalize + ER0).
+# If that fails, the word is rebuilt from two CMU words (backend = back + end).
+ers = "ER0 Z"
+er = "ER0"
+es = "IH0 Z"
+s = "Z"
+ed = "D"
+ing = "IH0 NG"
+ly = "L IY0"

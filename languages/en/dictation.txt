@@ -1,0 +1,5 @@
+Open config.toml and change the server port.
+Run the tests with pytest and tell me which ones fail.
+Commit the changes and then open a pull request.
+Rename the function load_config to read_config.
+Write a hook that sends the response to the local server.

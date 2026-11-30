@@ -1,0 +1,57 @@
+# Lint, types, tests and package build on the three target systems (D-021, D-024).
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v7
+
+      - name: System libraries (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libportaudio2
+
+      - name: Install
+        run: uv sync --locked
+
+      - name: Lint and types
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run mypy
+
+      - name: Tests
+        run: uv run pytest
+
+      - name: Build the package
+        run: uv build
+
+      - name: Package contains the resources
+        run: |
+          uv run python - <<'PY'
+          import glob, zipfile
+          names = zipfile.ZipFile(glob.glob("dist/*.whl")[0]).namelist()
+          for needed in ("alaud/_data/config.toml", "alaud/_data/models.toml",
+                         "alaud/_data/languages/it/language.toml", "alaud/_data/languages/core.toml"):
+              assert needed in names, needed
+          print("resources ok")
+          PY
+
+      - name: Installed package starts
+        run: |
+          wheel=$(ls dist/*.whl)
+          uvx --from "$wheel" alaud --version
+          uvx --from "$wheel" alaud config > /dev/null

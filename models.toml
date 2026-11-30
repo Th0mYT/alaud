@@ -1,0 +1,75 @@
+# Models that `alaud setup` and `uv run scripts/download_models.py` can download.
+# Fields:
+#   name        identifier used in config.toml and as the folder in models/
+#   purpose     vad | stt | tts
+#   url         where the file comes from (official k2-fsa/sherpa-onnx releases)
+#   archive     "none" (single file) or "tar.bz2" (extracted into models/<name>/)
+#   size_bytes  expected size; 0 = not checked yet
+#   sha256      expected checksum; empty = not pinned yet (the script prints the computed one)
+#   language    language of a TTS voice (pack code in languages/); empty for the others
+#   speakers    multi-voice models (Kokoro): per language, voice name = id in the model;
+#               a voice is written "model:voice" in config.toml
+# Sizes and checksums come from the GitHub release API (`digest` of each asset).
+
+[[model]]
+name = "silero-vad"
+purpose = "vad"
+url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx"
+archive = "none"
+size_bytes = 643854
+sha256 = "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6"
+
+[[model]]
+name = "piper-it-paola-medium"
+purpose = "tts"
+url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-it_IT-paola-medium.tar.bz2"
+archive = "tar.bz2"
+size_bytes = 67221173
+sha256 = "7541f75778afa164e44e34baaef63befad7698595df26a95ca944b63ef1a16b4"
+language = "it"
+
+[[model]]
+name = "piper-it-riccardo-x-low"
+purpose = "tts"
+url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-it_IT-riccardo-x_low.tar.bz2"
+archive = "tar.bz2"
+size_bytes = 26496614
+sha256 = "8ad0791558ae2b3e96054fc5756ae3ae2f6457fb1765bc01f43bbab85e0a7021"
+language = "it"
+
+[[model]]
+name = "piper-en-lessac-medium"
+purpose = "tts"
+url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-lessac-medium.tar.bz2"
+archive = "tar.bz2"
+size_bytes = 67230653
+sha256 = "9e3febfacf0abf4270172d2958bcec246032b7e88efc2720840cc80c93de334e"
+language = "en"
+
+# Kokoro multi-language: many voices in one model, more natural than Piper.
+# Voice ids from the model's metadata (speaker2id).
+[[model]]
+name = "kokoro-multi-lang-v1_0"
+purpose = "tts"
+url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2"
+archive = "tar.bz2"
+size_bytes = 349886476
+sha256 = "60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4"
+speakers = { it = { im_nicola = 36, if_sara = 35 }, en = { af_heart = 3, af_bella = 2, am_michael = 16, bm_george = 26 } }
+
+# STT candidates (URLs checked against the GitHub release API, 2026-11-01).
+[[model]]
+name = "parakeet-tdt-0.6b-v3"
+purpose = "stt"
+url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2"
+archive = "tar.bz2"
+size_bytes = 487211443
+sha256 = "1495e91b59d7fc53ddca91f3431758ec99f8fa253fdb0e1e851be0f72b14b0f9"
+
+[[model]]
+name = "whisper-turbo"
+purpose = "stt"
+url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-turbo.tar.bz2"
+archive = "tar.bz2"
+size_bytes = 563790207
+sha256 = "b11acbbcd660b44a8e0df33724feb5aaa709cf65668f2823d59f656312544f22"

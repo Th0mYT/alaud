@@ -1,0 +1,31 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and version
+      placeholder: macOS 15.2 (Apple Silicon) / Ubuntu 24.04 / Windows 11
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: alaud version
+      description: Output of `alaud --version`
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Command and output
+      description: Please remove anything private. Do not attach audio recordings.
+      render: text

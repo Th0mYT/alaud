@@ -1,0 +1,285 @@
+# Pacchetto di lingua: italiano (D-015).
+# L'inglese è la lingua di base del progetto (lessico tecnico, CMU, `languages/core.toml`);
+# questo file dice come la voce italiana legge il testo, inglese compreso.
+# Il testo passa, in ordine, da: [symbols] → [words] → regole per i termini tecnici
+# (sigle, nomi di variabili, nomi di file, versioni) che usano [letters] e [spoken];
+# le parole inglesi si leggono con [english].
+#
+# Si prova con: uv run cvl say "testo"   (confronto senza regole: --raw)
+# Frasi di controllo: uv run scripts/check_pronunciation.py [--speak] [--ipa]
+# Le pronunce sono una prima stesura: da tarare a orecchio.
+
+[language]
+# Nome leggibile della lingua.
+name = "Italiano"
+# Voce di espeak-ng che trasforma il testo in fonemi.
+espeak_voice = "it"
+# Codice della lingua per le frequenze delle parole (wordfreq) e per il riconoscimento vocale.
+code = "it"
+# Voce predefinita (nome in models.toml, "modello:voce" per Kokoro); config.toml [tts] voice la può sostituire.
+voice = "kokoro-multi-lang-v1_0:im_nicola"
+# Voce di `say` di macOS usata come ripiego; config.toml [tts] fallback_say_voice la può sostituire.
+say_voice = "Alice"
+# Parola neutra che dà a espeak-ng il contesto di una frase che continua (accanto alle
+# parole inglesi); deve produrre una sola parola fonetica.
+filler_word = "casa"
+
+# Riassunto chiesto all'LLM, per qualsiasi adattatore (D-023; non usato dal nucleo vocale, D-016).
+[summary]
+# Prefisso della riga di riassunto che l'LLM scrive quando la voce è attiva (D-006).
+marker = "Riassunto vocale:"
+# Istruzione data all'LLM solo a voce accesa (hook del prompt o prompt di sistema); deve citare marker.
+instruction = "Voce attiva: termina la risposta con una sola riga che inizia con \"Riassunto vocale:\", seguita da una o due frasi brevi in prosa semplice (niente markdown, codice, elenchi o percorsi), da leggere ad alta voce."
+# Detto prima del riassunto quando c'è più di un progetto attivo.
+project = "Progetto {name}."
+
+[spoken]
+# Parola letta per il punto dentro nomi di file e versioni (config.toml, 2.1.3).
+dot = "punto"
+# Parola letta per il prefisso "v" delle versioni (v2.1 → "versione 2 punto 1").
+version = "versione"
+# Le parole tutte in maiuscolo fino a questa lunghezza si leggono lettera per lettera
+# (HTTP → "acca ti ti pi"); per leggerne una come parola, aggiungerla a [words].
+max_spelled_length = 5
+
+[letters]
+# Nome di ogni lettera, usato per le sigle e per le sequenze senza vocali (md, ts).
+A = "a"
+B = "bi"
+C = "ci"
+D = "di"
+E = "e"
+F = "èffe"
+G = "gi"
+H = "acca"
+I = "i"
+J = "i lunga"
+K = "cappa"
+L = "èlle"
+M = "èmme"
+N = "ènne"
+O = "o"
+P = "pi"
+Q = "cu"
+R = "èrre"
+S = "èsse"
+T = "ti"
+U = "u"
+V = "vu"
+W = "dòppia vu"
+X = "ics"
+Y = "ìpsilon"
+Z = "zèta"
+
+[symbols]
+# Sostituzioni letterali, applicate per prime (le più lunghe prima).
+"->" = ", "
+"=>" = ", "
+"→" = ", "
+"←" = ", "
+" - " = ", "
+" – " = ", "
+" — " = ", "
+"/" = ", "
+"%" = " per cento"
+"&" = " e "
+"+" = " più "
+"#" = " numero "
+"`" = ""
+"*" = ""
+"~" = " circa "
+
+[words]
+# Parola o espressione → come scriverla perché un lettore italiano la pronunci bene.
+# Parole intere; le espressioni più lunghe hanno la precedenza. Chiave tutta minuscola:
+# vale con qualunque maiuscola; chiave con maiuscole: vale solo così ("API" non tocca "api").
+# Le vocali accentate spostano l'accento (es. "commìt").
+# Valore "@en": la parola (o ogni parola dell'espressione) si legge all'inglese con i fonemi CMU
+# (sezione [english]); serve quando una riscrittura italiana non basta (es. "branch": la "c"
+# finale non può suonare "ci"). Se CMU non la conosce, si legge all'italiana: i test lo segnalano.
+
+# File e versionamento
+"file" = "fail"
+"files" = "fails"
+"commit" = "commìt"
+"push" = "@en"
+"pull" = "@en"
+"pull request" = "@en"
+"branch" = "@en"
+"merge" = "@en"
+"diff" = "dif"
+"repo" = "rèpo"
+"repository" = "ripòsitori"
+"github" = "ghit hab"
+"issue" = "ìsciu"
+"review" = "@en"
+
+# Sviluppo
+"build" = "@en"
+"debug" = "@en"
+"bug" = "@en"
+"deploy" = "@en"
+"default" = "@en"
+"setup" = "@en"
+"update" = "@en"
+"feature" = "@en"
+"workflow" = "uòrc flòu"
+"work" = "uòrk"
+"timeout" = "@en"
+"endpoint" = "@en"
+"hook" = "@en"
+"hooks" = "@en"
+"mock" = "@en"
+"cache" = "@en"
+"browser" = "@en"
+"download" = "@en"
+"upload" = "@en"
+"online" = "@en"
+"offline" = "@en"
+"password" = "@en"
+"markdown" = "@en"
+"config" = "cònfig"
+"token" = "tòken"
+"script" = "scrìpt"
+"backend" = "bèchend"
+"frontend" = "fròntend"
+"main" = "@en"
+"rebase" = "ribèis"
+"develop" = "@en"
+"refactoring" = "rifàctoring"
+"warning" = "@en"
+
+# Strumenti e prodotti
+"claude" = "clòd"
+"claude code" = "clòd còud"
+"python" = "pàiton"
+"pytest" = "pai test"
+"mypy" = "mai pai"
+"ruff" = "raf"
+"uv" = "iu vi"
+"ollama" = "olàma"
+"macOS" = "mac o èsse"
+"sherpa" = "shèrpa"
+"piper" = "pàiper"
+"onnx" = "ònics"
+"pyproject" = "pai prògect"
+
+# Estensioni e formati
+"py" = "pai"
+"toml" = "tòml"
+"yaml" = "iàmel"
+"sha" = "scià"
+
+# Unità
+"ms" = "millisecondi"
+"KB" = "chilobait"
+"MB" = "megabait"
+"GB" = "gigabait"
+
+# Sigle lette come parole (le altre si leggono lettera per lettera)
+"API" = "a pi ì"
+"JSON" = "gèison"
+"README" = "rid mi"
+"OK" = "o chèi"
+"NON" = "non"
+"NO" = "no"
+
+[english]
+# Parole inglesi lette con i suoni dell'italiano, dalla pronuncia del CMU Pronouncing
+# Dictionary (D-014). Nei nomi di variabili, funzioni e file una parola è inglese se è in CMU;
+# nella frase deve anche essere frequente in inglese (zipf ≥ min_zipf_en) e più frequente
+# in inglese che in italiano di almeno prose_margin (frequenze di wordfreq, scala zipf).
+# Il dizionario [words] ha sempre la precedenza.
+min_zipf_en = 3.0
+prose_margin = 0.8
+
+[english.phonemes]
+# Fonema ARPAbet (senza la cifra d'accento) → fonemi IPA che la voce italiana conosce.
+# Le sequenze ("AA R") hanno la precedenza sui fonemi singoli. L'accento principale
+# di CMU diventa "ˈ" davanti alla vocale, come fa espeak-ng per l'italiano.
+# Attenzione: la g è "ɡ" (U+0261); la "g" ASCII non è nell'inventario della voce.
+AA = "ɔ"
+"AA R" = "ar"
+AE = "ɛ"
+AH = "a"
+AO = "ɔ"
+AW = "au"
+AY = "ai"
+EH = "ɛ"
+ER = "er"
+EY = "ei"
+IH = "i"
+IY = "i"
+OW = "ɔu"
+OY = "ɔi"
+UH = "u"
+UW = "u"
+B = "b"
+CH = "tʃ"
+D = "d"
+DH = "d"
+F = "f"
+G = "ɡ"
+HH = "h"
+JH = "dʒ"
+K = "k"
+L = "l"
+M = "m"
+N = "n"
+NG = "nɡ"
+P = "p"
+R = "r"
+S = "s"
+SH = "ʃ"
+T = "t"
+TH = "t"
+V = "v"
+W = "w"
+Y = "j"
+Z = "z"
+ZH = "ʒ"
+
+[english.schwa]
+# La vocale indistinta inglese (AH0, "commit" → K AH0 M IH1 T) si legge come la vocale
+# scritta nella parola, quando vocali scritte e pronunciate si allineano; altrimenti default.
+a = "a"
+e = "e"
+i = "i"
+o = "o"
+u = "a"
+y = "i"
+default = "e"
+
+
+# Testi del menu dell'icona (`alaud app`, D-032); una chiave mancante usa il testo inglese.
+[ui]
+voice = "Voce attiva"
+listen = "Avvia ascolto"
+listen_stop = "Ferma ascolto e copia"
+listen_missing = "Avvia ascolto (serve alaud setup --listen)"
+stop_speaking = "Interrompi lettura"
+quit = "Esci"
+projects = "Progetti"
+recent = "Ultimi riassunti"
+dictation = "Ultima dettatura"
+settings = "Impostazioni"
+language = "Lingua"
+tts_voice = "Voce"
+speed = "Velocità"
+none = "(nessuno)"
+status_off = "Voce spenta"
+status_on = "Voce accesa"
+status_reading = "Voce accesa · legge"
+status_loading = "Caricamento della voce…"
+status_listen_loading = "Caricamento dell'ascolto…"
+status_listening = "In ascolto…"
+status_transcribing = "Trascrizione…"
+status_copied = "Dettatura copiata negli appunti"
+status_pasted = "Dettatura incollata"
+status_nothing_heard = "Nessuna frase sentita"
+status_cancelled = "Dettatura annullata: premuto anche {pressed}"
+status_no_keyboard = "Tasto per parlare inattivo, manca: {missing}"
+error = "Errore: {error}"
+accessibility = "Accessibilità"
+input_monitoring = "Monitoraggio dell'input"
+and = " e "
