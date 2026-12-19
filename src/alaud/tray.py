@@ -2,9 +2,10 @@
 
 `pystray` puts one icon in the menu bar (macOS), the notification area (Windows) or the system
 tray (Linux). The app drives a `VoiceService` (server, runtime file and hooks are shared with
-`alaud serve`) and a `DictationController` (menu item and push-to-talk key → clipboard, pasted
-only if the paste key is held). What the menu shows lives in `TrayState`; menu texts come from the
-`[ui]` section of the language pack (`alaud.ui_text`).
+`alaud serve`) and a `DictationController` (menu item and push-to-talk shortcut → clipboard,
+pasted only if the paste key is held; the shortcut is switched on and off from the menu). What
+the menu shows lives in `TrayState`; menu texts come from the `[ui]` section of the language
+pack (`alaud.ui_text`).
 
 Threads: pystray runs the UI on the main thread (AppKit on macOS: UI changes go through
 `on_ui_thread`); `setup` runs once in its own thread; push-to-talk callbacks come from the
@@ -27,7 +28,7 @@ import pystray
 from alaud import settings
 from alaud.config import ConfigError, resolve_path
 from alaud.dictation_controller import DictationController
-from alaud.hotkey import HotkeyError, PushToTalk, missing_permissions
+from alaud.hotkey import HotkeyError, PushToTalk, missing_permissions, shortcut_label
 from alaud.service import ServiceError, Utterance, VoiceService
 from alaud.speech.language import LanguageError
 from alaud.tray_icons import STATES, glyph, loading_frames
@@ -264,29 +265,67 @@ def run_app(service: VoiceService) -> int:
 
     # push-to-talk
 
-    def watch_key() -> tuple[PushToTalk | None, str]:
-        """Start watching the push-to-talk key; the note says why it will not work, if so."""
-        key = service.config.hotkey.push_to_talk
-        if not key:
-            return None, ""
+    push_to_talk: PushToTalk | None = None
+    key_lock = threading.Lock()  # the menu switch and shutdown may race
+
+    def watch_key() -> str:
+        """Start watching the shortcut, if set and switched on; the returned note says why it
+        will not work, if so."""
+        nonlocal push_to_talk
+        hotkey = service.config.hotkey
+        if not hotkey.push_to_talk or not hotkey.enabled or push_to_talk is not None:
+            return ""
         try:
-            paste_key = service.config.hotkey.paste
-            push_to_talk = PushToTalk(key, paste_key, dictation.key_down, dictation.key_up)
-            push_to_talk.start()
+            watcher = PushToTalk(
+                hotkey.push_to_talk, hotkey.paste, dictation.key_down, dictation.key_up
+            )
+            watcher.start()
         except HotkeyError as exc:
-            return None, error(exc)
+            return error(exc)
+        push_to_talk = watcher
         missing = missing_permissions()
-        if missing or not push_to_talk.trusted:
+        if missing or not watcher.trusted:
             names = ui("and").join(ui(name) for name in missing) or ui("accessibility")
-            return push_to_talk, ui("status_no_keyboard", missing=names)
-        return push_to_talk, ""
+            return ui("status_no_keyboard", missing=names)
+        return ""
+
+    def unwatch_key() -> None:
+        nonlocal push_to_talk
+        if push_to_talk is not None:
+            push_to_talk.stop()
+            push_to_talk = None
+
+    def toggle_key(_icon: Any, _item: Any) -> None:
+        """Menu switch: save `[hotkey] enabled`, then start or stop watching the keyboard."""
+
+        def work() -> None:
+            enabled = not service.config.hotkey.enabled
+            change = [settings.Setting("hotkey", "enabled", enabled)]
+            with key_lock:
+                try:
+                    service.replace_config(settings.save(change))
+                except (ConfigError, OSError) as exc:
+                    state.note = error(exc)
+                else:
+                    if enabled:
+                        state.note = watch_key()
+                    else:
+                        unwatch_key()
+                        dictation.key_up(None)  # switched off while held: no release will come
+                        state.note = ""
+            refresh()
+
+        in_background(work)
+
+    def key_label(_: Any) -> str:
+        return ui("push_to_talk", keys=shortcut_label(service.config.hotkey.push_to_talk))
 
     # lifecycle
 
     def shutdown() -> None:
         """Stop everything; called by Quit and again on the way out (it is idempotent)."""
-        if push_to_talk is not None:
-            push_to_talk.stop()
+        with key_lock:
+            unwatch_key()
         dictation.shutdown()
         service.stop()
 
@@ -308,6 +347,12 @@ def run_app(service: VoiceService) -> int:
         pystray.MenuItem(label("voice"), toggle, checked=lambda _: service.running),
         pystray.MenuItem(listen_label, toggle_listening, enabled=lambda _: dictation.can_listen()),
         pystray.MenuItem(
+            key_label,
+            toggle_key,
+            checked=lambda _: service.config.hotkey.enabled,
+            enabled=lambda _: bool(service.config.hotkey.push_to_talk),
+        ),
+        pystray.MenuItem(
             label("stop_speaking"), stop_speaking, enabled=lambda _: service.current is not None
         ),
         pystray.Menu.SEPARATOR,
@@ -327,7 +372,7 @@ def run_app(service: VoiceService) -> int:
     )
     icon = TrayIcon("alaud", images["off"], f"{APP_NAME}: {ui('status_off')}", menu)
     service.on_change = refresh
-    push_to_talk, key_note = watch_key()  # after the icon exists: key events redraw it
+    key_note = watch_key()  # after the icon exists: key events redraw it
     hide_from_dock()
     try:
         icon.run(setup=setup)  # blocks; setup runs in its own thread

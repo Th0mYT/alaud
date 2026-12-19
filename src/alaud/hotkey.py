@@ -1,65 +1,92 @@
-"""Global push-to-talk key: hold it to listen, release it to stop.
+"""Global push-to-talk shortcut: hold it to listen, release it to stop.
 
-The key is watched in every app through `pynput` (macOS, Windows, Linux on X11). On macOS
-the app that launched `alaud` needs the Accessibility and Input Monitoring permissions
-(pynput checks `AXIsProcessTrusted`; Alaud.app gets its own). A key used in a
-combination while held (on an Italian Mac, right Option + ò types @) cancels the dictation
-instead of copying it; the paste key does not cancel: it asks to paste the text too.
+The shortcut is a combination such as `ctrl+alt` (Control and Option/Alt held together, left or
+right) or a single key such as `f5`. It is watched in every app through `pynput` (macOS,
+Windows, Linux on X11). On macOS the app that launched `alaud` needs the Accessibility and Input
+Monitoring permissions (pynput checks `AXIsProcessTrusted`; Alaud.app gets its own). Another key
+pressed while the shortcut is held cancels the dictation instead of copying it; the paste key
+does not cancel: it asks to paste the text too.
 """
 
 from __future__ import annotations
 
 import sys
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any
+
+# generic modifier names: either side of the keyboard
+_SIDES = {
+    "ctrl": ("ctrl", "ctrl_l", "ctrl_r"),
+    "alt": ("alt", "alt_l", "alt_r", "alt_gr"),
+    "shift": ("shift", "shift_l", "shift_r"),
+    "cmd": ("cmd", "cmd_l", "cmd_r"),
+}
 
 
 class HotkeyError(RuntimeError):
-    """Raised when the push-to-talk key cannot be watched."""
+    """Raised when the push-to-talk shortcut cannot be watched."""
 
 
 class HoldTracker:
     """Turns key events into one `on_hold()` and one `on_release(cancelled_by, paste)` per hold.
 
-    Auto-repeat presses of the held key are ignored; any other key pressed while it is
-    held cancels the hold: `cancelled_by` is its name, None when the hold was not cancelled.
-    `paste` is True if the paste key was down at any time during the hold.
+    `parts` are the keys of the shortcut; each part is a group of equivalent keys (left or
+    right Control). The hold starts when the last part goes down and ends when any part goes
+    up; auto-repeat presses are ignored. A key outside the shortcut pressed during the hold
+    cancels it (`cancelled_by` is its name, None when the hold was not cancelled); keys pressed
+    before the shortcut is complete do not count. `paste` is True if the paste key was down at
+    any time during the hold.
     """
 
     def __init__(
-        self, on_hold: Callable[[], None], on_release: Callable[[str | None, bool], None]
+        self,
+        parts: Sequence[Sequence[Any]],
+        on_hold: Callable[[], None],
+        on_release: Callable[[str | None, bool], None],
+        paste_key: Any = None,
     ) -> None:
+        self._parts = [tuple(part) for part in parts]
+        self._paste_key = paste_key
         self._on_hold = on_hold
         self._on_release = on_release
         self._lock = threading.Lock()
+        self._down: set[int] = set()  # indexes of the parts now down
         self._held = False
         self._cancelled_by: str | None = None
         self._paste_down = False
         self._paste = False
 
-    def press(self, is_target: bool, name: str = "?", is_paste: bool = False) -> None:
+    def _part(self, key: Any) -> int | None:
+        return next((i for i, part in enumerate(self._parts) if key in part), None)
+
+    def press(self, key: Any, name: str = "?") -> None:
         with self._lock:
-            if is_paste:  # before or after the target, in any order
-                self._paste_down = self._paste = True
+            if self._paste_key is not None and key == self._paste_key:
+                self._paste_down = self._paste = True  # before or after the shortcut
                 return
-            if is_target:
-                if self._held:
-                    return  # auto-repeat
-                self._held, self._cancelled_by = True, None
-                self._paste = self._paste_down
-            else:
+            part = self._part(key)
+            if part is None:
                 if self._held and self._cancelled_by is None:
                     self._cancelled_by = name
                 return
+            self._down.add(part)
+            if self._held or len(self._down) < len(self._parts):
+                return  # auto-repeat, or the shortcut is not complete yet
+            self._held, self._cancelled_by = True, None
+            self._paste = self._paste_down
         self._on_hold()
 
-    def release(self, is_target: bool, is_paste: bool = False) -> None:
+    def release(self, key: Any) -> None:
         with self._lock:
-            if is_paste:
+            if self._paste_key is not None and key == self._paste_key:
                 self._paste_down = False
                 return
-            if not (is_target and self._held):
+            part = self._part(key)
+            if part is None:
+                return
+            self._down.discard(part)
+            if not self._held:
                 return
             self._held = False
             cancelled_by, paste = self._cancelled_by, self._paste
@@ -77,22 +104,43 @@ def parse_key(name: str) -> Any:
     raise HotkeyError(f"unknown key: {name!r} ([hotkey])")
 
 
+def parse_combo(text: str) -> list[tuple[Any, ...]]:
+    """The parts of a shortcut such as `ctrl+alt`: one group of equivalent pynput keys per
+    name (`ctrl` = left or right Control; `alt_r` = right Option/Alt only)."""
+    names = [name.strip() for name in text.split("+")]
+    if not all(names):
+        raise HotkeyError(f"invalid shortcut: {text!r} ([hotkey])")
+    keyboard = _keyboard()
+    parts = []
+    for name in names:
+        sides = [side for side in _SIDES.get(name, ()) if side in keyboard.Key.__members__]
+        parts.append(tuple(keyboard.Key[side] for side in sides) or (parse_key(name),))
+    return parts
+
+
+def shortcut_label(text: str) -> str:
+    """`ctrl+alt` → `Ctrl+Option` on macOS, `Ctrl+Alt` elsewhere; other names as written."""
+    names = {"ctrl": "Ctrl", "alt": "Option" if sys.platform == "darwin" else "Alt"}
+    names |= {"shift": "Shift", "cmd": "Cmd" if sys.platform == "darwin" else "Win"}
+    return "+".join(names.get(name.strip(), name.strip()) for name in text.split("+"))
+
+
 class PushToTalk:
-    """Watches the key (and the paste key, if any) in the background; callbacks run on the
+    """Watches the shortcut (and the paste key, if any) in the background; callbacks run on the
     listener's thread and must return quickly."""
 
     def __init__(
         self,
-        key: str,
+        shortcut: str,
         paste_key: str,
         on_hold: Callable[[], None],
         on_release: Callable[[str | None, bool], None],
     ) -> None:
-        self._target = parse_key(key)
-        self._paste = parse_key(paste_key) if paste_key else None
-        if self._paste == self._target:
-            raise HotkeyError("push_to_talk and paste are the same key ([hotkey])")
-        self._tracker = HoldTracker(on_hold, on_release)
+        parts = parse_combo(shortcut)
+        paste = parse_key(paste_key) if paste_key else None
+        if paste is not None and any(paste in part for part in parts):
+            raise HotkeyError("the paste key is part of push_to_talk ([hotkey])")
+        self._tracker = HoldTracker(parts, on_hold, on_release, paste)
         self._listener: Any = None
 
     @property
@@ -103,10 +151,8 @@ class PushToTalk:
     def start(self) -> None:
         keyboard = _keyboard()
         self._listener = keyboard.Listener(
-            on_press=lambda key: self._tracker.press(
-                key == self._target, str(key), key == self._paste
-            ),
-            on_release=lambda key: self._tracker.release(key == self._target, key == self._paste),
+            on_press=lambda key: self._tracker.press(key, str(key)),
+            on_release=self._tracker.release,
         )
         self._listener.start()
         self._listener.wait()
@@ -123,7 +169,7 @@ INPUT_MONITORING = "input_monitoring"
 
 
 def missing_permissions(ask: bool = True) -> list[str]:
-    """The macOS permissions the key needs and this process lacks (empty elsewhere).
+    """The macOS permissions the shortcut needs and this process lacks (empty elsewhere).
 
     With `ask`, the system is asked for each missing one: macOS shows its dialog and lists
     the app (Alaud, or the terminal) in System Settings, ready to be switched on.

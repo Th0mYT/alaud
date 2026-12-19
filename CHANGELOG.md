@@ -4,6 +4,15 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 and the project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
+### Changed
+- Push-to-talk is now **Ctrl + Option/Alt** held together (either side), no longer right Option alone,
+  which also types symbols such as @ on some keyboards. `[hotkey] push_to_talk` accepts combinations
+  joined by `+` (`ctrl+alt`, `ctrl_r+shift_r`…) as well as a single key.
+
+### Added
+- Menu switch to turn the push-to-talk shortcut on or off (`[hotkey] enabled`, saved in your config);
+  "Start listening" in the menu works either way.
+
 ### Removed
 - The optional Piper voices (*lessac*, *paola*, *riccardo*): the licenses of their datasets are unclear
   or research-only. Piper models are still supported for voices you add yourself. If one of them is

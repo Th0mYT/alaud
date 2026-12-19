@@ -72,13 +72,16 @@ port = 0
 hook_timeout_ms = 300
 
 [hotkey]
-# Push-to-talk key of `alaud app`: hold it to listen, release it to copy the text to
-# the clipboard. A pynput key name (`alt_r` = right Option/Alt, `f5`, `ctrl_r`…) or a single
-# character. Empty = off. Pressing another key while holding it (e.g. Option+key for a symbol)
-# cancels the dictation. On macOS the app that starts `alaud app` (Alaud.app, or the
-# terminal) needs the Accessibility and Input Monitoring permissions. Do not use Space
-# (Claude Code's `/voice`).
-push_to_talk = "alt_r"
+# Push-to-talk shortcut of `alaud app`: hold it to listen, release it to copy the text to the
+# clipboard. pynput key names joined by `+`: `ctrl`, `alt` (Option), `shift` and `cmd` mean
+# either side of the keyboard, `alt_r` / `ctrl_l`… one side only; also `f5` or a single
+# character. Empty = off. Pressing another key while holding it cancels the dictation. On macOS
+# the app that starts `alaud app` (Alaud.app, or the terminal) needs the Accessibility and Input
+# Monitoring permissions. Do not use Space (Claude Code's `/voice`).
+push_to_talk = "ctrl+alt"
+# Watch the shortcut at all; switched on and off from the app menu too. The menu's
+# "Start listening" works either way.
+enabled = true
 # Hold this key too, before or while speaking, to paste the text into the active window (meant for
 # the terminal where Claude Code runs) besides copying it. Enter is never pressed: you review the
 # text in the prompt and send it yourself. Empty = off.

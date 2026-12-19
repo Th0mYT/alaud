@@ -90,6 +90,7 @@ class ServerConfig:
 @dataclass(frozen=True)
 class HotkeyConfig:
     push_to_talk: str
+    enabled: bool
     paste: str
     sounds: bool
 

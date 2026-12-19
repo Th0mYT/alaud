@@ -51,14 +51,14 @@ English (default) and Italian (`alaud setup --language it`).
 
 **Start it:** open **Alaud** on macOS, run `alaud app` elsewhere. On macOS allow the microphone, and
 add Alaud in System Settings → Privacy & Security → Accessibility and → Input Monitoring for the
-push-to-talk key. Creating Alaud.app takes a few seconds and needs the Xcode command line tools
+push-to-talk shortcut. Creating Alaud.app takes a few seconds and needs the Xcode command line tools
 (`xcode-select --install`); without them, `alaud app` in a terminal works too.
 
 ## Use
 | | |
 |---|---|
-| Tray icon | voice on/off, stop speaking, start/stop dictation, recent summaries, per-project mute, settings |
-| Push-to-talk | hold **right Option/Alt**, speak, release: the text is copied to the clipboard (`[hotkey] push_to_talk`) |
+| Tray icon | voice on/off, stop speaking, start/stop dictation, push-to-talk on/off, recent summaries, per-project mute, settings |
+| Push-to-talk | hold **Ctrl + Option/Alt**, speak, release: the text is copied to the clipboard (`[hotkey] push_to_talk`); switch it on or off from the menu (`[hotkey] enabled`) |
 | Push-to-talk + paste | hold **right Shift** too, in the terminal: the text is also pasted into the prompt, without pressing Enter (`[hotkey] paste`) |
 | `alaud say "text"` | speak a text; `command \| alaud say -` reads stdin as it arrives |
 | `alaud listen` | print what you say, phrase by phrase |

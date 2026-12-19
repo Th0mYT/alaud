@@ -116,3 +116,10 @@ def test_voice_label() -> None:
     assert settings.voice_label("piper-it-name-medium", "it") == "name-medium (Piper)"
     assert settings.voice_label("kokoro-multi-lang-v1_0:im_nicola", "it") == "nicola (Kokoro)"
     assert settings.voice_label("other", "it") == "other"
+
+
+def test_save_the_push_to_talk_switch(tmp_path: Path) -> None:
+    path = tmp_path / "config.toml"
+    assert not settings.save([Setting("hotkey", "enabled", False)], path).hotkey.enabled
+    assert "enabled = false" in path.read_text(encoding="utf-8")
+    assert settings.save([Setting("hotkey", "enabled", True)], path).hotkey.enabled

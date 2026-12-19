@@ -191,6 +191,12 @@ class VoiceService:
             if was_running:
                 self.start()
 
+    def replace_config(self, config: Config) -> None:
+        """Apply a new configuration that does not touch the voice or the server (e.g. the
+        push-to-talk switch): nothing is stopped or loaded again."""
+        with self._lock:
+            self._config = config
+
     def pause(self) -> None:
         """Interrupt the text being spoken and hold the queue until `resume()`; texts that
         arrive meanwhile wait their turn."""

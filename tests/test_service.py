@@ -251,3 +251,15 @@ def test_reload_loads_the_voice_again_and_keeps_it_on(tmp_path: Path) -> None:
         service.stop()
     service.reload(service.config)  # off: stays off, loads nothing
     assert not service.running and loads == [1, 1]
+
+
+def test_replace_config_keeps_the_voice_running(tmp_path: Path) -> None:
+    service, _, loads = make_service(tmp_path)
+    service.start()
+    try:
+        hotkey = dataclasses.replace(service.config.hotkey, enabled=False)
+        service.replace_config(dataclasses.replace(service.config, hotkey=hotkey))
+        assert service.running and loads == [1]
+        assert not service.config.hotkey.enabled
+    finally:
+        service.stop()
