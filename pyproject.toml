@@ -1,6 +1,6 @@
 [project]
 name = "alaud"
-version = "0.1.0"
+version = "0.2.0"
 description = "Hear what your coding agent did, in a sentence, and dictate what's next. Speech stays on your computer."
 readme = "README.md"
 license = "MIT"

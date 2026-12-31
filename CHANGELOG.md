@@ -4,6 +4,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 and the project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.2.0] - 2026-12-31
 ### Changed
 - `[agents]` replaces `[[adapters]]` in the configuration: one switch per coding agent
   (`claude_code = true`, `codex = true`). If your own config file has an `[[adapters]]` list, replace it.
@@ -54,4 +56,5 @@ First public release.
 - Renamed from `claude-voice-local` / `cvl` to `alaud`. User folders are moved on the first run
   and `alaud hooks install` replaces the old hooks.
 
+[0.2.0]: https://github.com/Th0mYT/alaud/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Th0mYT/alaud/releases/tag/v0.1.0
