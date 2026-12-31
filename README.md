@@ -6,34 +6,65 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)
 
-**Local voice for [Claude Code](https://docs.claude.com/en/docs/claude-code).** Hold a key and talk;
-hear a short spoken summary when Claude finishes. Speech recognition and synthesis run entirely
-on your computer: the audio never leaves it.
+**Hear what your coding agent did, in a sentence.** Dictate what's next, and read it before you send
+it. Works with [Claude Code](https://docs.claude.com/en/docs/claude-code) and
+[Codex](https://learn.chatgpt.com/docs/hooks), on cloud or local models. Speech recognition and
+synthesis run entirely on your computer: the audio never leaves it.
 
-<!-- demo: docs/media/demo.gif (30–60 s: dictate with the hotkey, Claude answers, summary read aloud) -->
+<!-- demo: docs/media/demo.gif (30 s: dictate with the hotkey, review, Enter, summary read aloud) -->
 
 ## Why
+- **Look away while the agent works.** You hear a one- or two-sentence summary of each reply, written
+  by the model itself, instead of the whole reply read out. The full reply stays on screen.
+- **Nothing is sent unread.** Hold a key and talk: the text goes to the clipboard, or into the
+  prompt. alaud never presses Enter; you do.
 - **Private.** Speech-to-text (Whisper via sherpa-onnx) and text-to-speech (Kokoro) run
-  locally. No cloud speech service, no audio or transcripts written to disk.
-- **Hands and eyes free.** While Claude works you can look away: you hear a one- or two-sentence
-  summary of each reply instead of the whole reply read out.
-- **Claude Code stays unchanged.** alaud plugs in through two
+  locally. No cloud speech service, no audio or transcripts written to disk. The text you send
+  goes to the model your agent uses, as when you type.
+- **Your agent stays unchanged.** alaud plugs in through two
   [hooks](https://docs.claude.com/en/docs/claude-code/hooks) that it installs and removes for you,
-  always showing the diff of `~/.claude/settings.json` first. When alaud is off, the hooks exit
-  silently and Claude Code behaves exactly as before.
+  always showing the diff of the settings file first. When alaud is off, the hooks exit
+  silently and the agent behaves exactly as before.
 
 ## How it works
 ```
- you ──hold key──▶ microphone ─▶ VAD + Whisper (local) ─▶ clipboard ─▶ Claude Code prompt (you send it)
+ you ──hold key──▶ microphone ─▶ VAD + Whisper (local) ─▶ clipboard ─▶ agent's prompt (you send it)
                                                                           │
  speaker ◀────────── Kokoro (local) ◀── alaud app (127.0.0.1 + token) ◀── Stop hook (summary line)
 ```
-- While the voice is on, the `UserPromptSubmit` hook asks Claude to end each reply with a short
+- While the voice is on, the `UserPromptSubmit` hook asks the model to end each reply with a short
   `Voice summary:` line; the `Stop` hook sends that line to the tray app, which reads it aloud.
-- Several Claude Code sessions at once: summaries queue up, each one starts with the repository
+- Several sessions at once, of one agent or both: summaries queue up, each one starts with the repository
   name, and each project can be muted from the menu.
 - Dictation lands in the clipboard, or is pasted into the prompt if you hold the paste key too.
   alaud never presses Enter: you read the text and send it yourself.
+
+## Works with
+alaud talks to the agent; which model answers is up to the agent. Nothing to configure in alaud.
+
+| You want | Run | Status |
+|---|---|---|
+| Claude | `claude` | used daily |
+| A local model on Ollama | `ollama launch claude` ([guide](https://docs.ollama.com/integrations/claude-code)) | tried with an 8B model |
+| A local model on LM Studio | `claude` with the variables below ([guide](https://lmstudio.ai/docs/integrations/claude-code)) | tried with gpt-oss-20b, which skipped the summary line |
+| OpenAI | `codex` | experimental: hooks tested, not yet in a real session |
+| Codex on a local model | `codex --oss` ([Ollama](https://docs.ollama.com/integrations/codex), [LM Studio](https://lmstudio.ai/docs/integrations/codex)) | experimental |
+
+```sh
+# Claude Code on LM Studio (start its server first: lms server start)
+ANTHROPIC_BASE_URL=http://localhost:1234 ANTHROPIC_AUTH_TOKEN=lmstudio claude --model openai/gpt-oss-20b
+```
+
+With a local model, both the voice and the model's answers are computed on your machine. Pick one
+that supports tools, with a context of 32k tokens or more (Ollama suggests 64k). If a model forgets the
+summary line, alaud reads the start of the reply instead.
+
+To leave an agent out, set it to `false` in your [configuration](#configuration):
+
+```toml
+[agents]
+codex = false
+```
 
 ## Install
 Requires [uv](https://docs.astral.sh/uv/). On Linux also PortAudio and AppIndicator support
@@ -45,9 +76,11 @@ alaud setup
 ```
 
 `alaud setup` guides you, and asks before each step: it checks the system, downloads the voice
-(~350 MB) and, if you want, dictation (~600 MB more), adds the hooks (showing the diff of
-`~/.claude/settings.json` first) and, on macOS, creates `~/Applications/Alaud.app`. Languages:
+(~350 MB) and, if you want, dictation (~600 MB more), adds the hooks to the agents it finds (showing
+the diff first) and, on macOS, creates `~/Applications/Alaud.app`. Languages:
 English (default) and Italian (`alaud setup --language it`).
+
+**Codex only:** then type `/hooks` in Codex and trust the two alaud hooks; until then it skips them.
 
 **Start it:** open **Alaud** on macOS, run `alaud app` elsewhere. On macOS allow the microphone, and
 add Alaud in System Settings → Privacy & Security → Accessibility and → Input Monitoring for the
@@ -63,7 +96,7 @@ push-to-talk shortcut. Creating Alaud.app takes a few seconds and needs the Xcod
 | `alaud say "text"` | speak a text; `command \| alaud say -` reads stdin as it arrives |
 | `alaud listen` | print what you say, phrase by phrase |
 | `alaud config` | show the effective configuration |
-| `alaud hooks install \| uninstall` | add or remove the Claude Code hooks (diff + confirmation) |
+| `alaud hooks install \| uninstall` | add or remove the hooks of the agents found (diff + confirmation); `--agent codex` for one only |
 
 ## Voices
 The default voices are Kokoro *heart* (English) and *nicola* (Italian), both in one model that
@@ -138,11 +171,11 @@ alaud uninstall            # hooks, Alaud.app, models and settings: asks before 
 uv tool uninstall alaud
 ```
 
-Run `alaud uninstall` first: without alaud, hooks left in `~/.claude/settings.json` would fail.
+Run `alaud uninstall` first: without alaud, the hooks left in the agents' settings would fail.
 
 ## Roadmap
-- Voice for other LLMs through adapters (an OpenAI-compatible API, tested with Ollama).
-- A review window (send / edit / cancel) and direct delivery to the active Claude Code session.
+- More agents with hooks.
+- A review window (send / edit / cancel) and direct delivery to the active session.
 - Standalone apps for macOS, Windows and Linux.
 
 ## Contributing
@@ -154,5 +187,5 @@ main flows.
 [MIT](LICENSE). Dependencies and voice models keep their own licenses: see
 [THIRD_PARTY.md](THIRD_PARTY.md).
 
-alaud is an independent project, not affiliated with or endorsed by Anthropic. "Claude" and
-"Claude Code" are trademarks of Anthropic.
+alaud is an independent project, not affiliated with or endorsed by Anthropic or OpenAI. Product
+names belong to their owners.

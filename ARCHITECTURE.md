@@ -7,13 +7,13 @@ planned work is listed at the end.
 
 alaud has two jobs, both running entirely on your computer:
 
-1. **Reply → speech.** Claude Code hooks send a short summary of each reply to the alaud app,
+1. **Reply → speech.** The coding agent's hooks send a short summary of each reply to the alaud app,
    which reads it aloud.
 2. **Speech → text.** You hold a key and speak; alaud transcribes it and copies the text to the
-   clipboard (pasted too, if the paste key is held); you send it to Claude Code yourself.
+   clipboard (pasted too, if the paste key is held); you send it to the agent yourself.
 
 ```
-                Claude Code                                   alaud app (alaud app / alaud serve)
+        Claude Code or Codex                                  alaud app (alaud app / alaud serve)
   ┌──────────────────────────────────┐                ┌───────────────────────────────────────────┐
   │ UserPromptSubmit hook ─ prints   │                │ server.py   127.0.0.1, bearer token        │
   │   "end with a Voice summary line"│                │    │                                       │
@@ -35,7 +35,7 @@ From the bottom up; each layer only imports the ones below it.
 | Glue | `speech_config.py` | turns `config.toml` into the core's `SpeechSettings`; decides which voice speaks |
 | Services | `service.py`, `server.py`, `runtime.py`, `dictation.py`, `dictation_controller.py` | the running app: what is spoken, when, and what is heard |
 | Front ends | `cli.py`, `tray.py` | commands and the tray menu |
-| Adapters | `adapters/` | the only code specific to one LLM (today: Claude Code) |
+| Adapters | `adapters/` | the only code that knows about coding agents (Claude Code, Codex) and their hooks |
 
 ## Modules
 
@@ -75,8 +75,14 @@ From the bottom up; each layer only imports the ones below it.
 - `runtime.py` — `runtime.json`: port, token, pid and muted projects of the running app.
 - `service.py` — `VoiceService`: starts and stops voice, server and runtime file together; queue.
 - `summary.py` — picks the text to speak from a reply: the summary line, or its plain start.
-- `adapters/claude_code.py` — what the two hooks run; `adapters/claude_code_hooks.py` installs
-  and removes them in `~/.claude/settings.json`.
+- `adapters/agent.py` — `Agent`: what alaud needs to know about a coding agent;
+  `claude_code.py` and `codex.py` describe one each, `agents.py` lists them.
+- `adapters/hooks.py` — what the two hooks run, the same for every agent; `install.py` adds and
+  removes them in the agent's JSON file.
+
+alaud never talks to a model: the agent does, whether the model is in the cloud or local. To add an
+agent with compatible hooks: a module with its `Agent`, a line in `agents.py`, a key in `[agents]`
+(`config.toml` and `AgentsConfig`).
 
 **User interface**
 - `cli.py` — the `alaud` command.
@@ -86,11 +92,11 @@ From the bottom up; each layer only imports the ones below it.
 
 ## Flow 1: a reply is read aloud
 
-1. **Prompt.** Claude Code runs the `UserPromptSubmit` hook:
+1. **Prompt.** The agent (here Claude Code) runs the `UserPromptSubmit` hook:
    `python -m alaud.adapters.claude_code prompt`. If the app is running (`runtime.json` exists
    and its pid is alive) and the project is not muted, it prints the language pack's
-   `[summary] instruction`; Claude Code adds it to the context, so Claude ends its reply with a
-   line such as `Voice summary: …`. When the app is off nothing is printed: Claude behaves as
+   `[summary] instruction`; the agent adds it to the context, so the model ends its reply with a
+   line such as `Voice summary: …`. When the app is off nothing is printed: the agent behaves as
    if alaud did not exist.
 2. **Stop.** At the end of the reply, the `Stop` hook (`… claude_code stop`) receives the reply
    on stdin. `summary.voice_summary` takes the summary line, or failing that the start of the
@@ -102,7 +108,8 @@ From the bottom up; each layer only imports the ones below it.
 4. **Speech.** `Speaker.speak` → `Sentences` → `SpeechNormalizer` (symbols, names, versions) →
    phonemes (espeak-ng for the language, CMU for English words) → sherpa-onnx → PortAudio.
 
-The hooks never disturb Claude Code: every failure exits with code 0 and prints nothing, and the
+The hooks never disturb the agent: every failure exits with code 0 and prints nothing (Codex
+always gets the empty JSON object it expects from a `Stop` hook), and the
 request to the app times out after `[server] hook_timeout_ms`.
 
 ## Flow 2: push-to-talk to clipboard
@@ -151,12 +158,11 @@ stops the dictation right after it starts.
 | add a voice or model | `models.toml` (URL, size, SHA-256; `speakers` for multi-voice models) |
 | fix how something is pronounced | the language pack's `[words]`, `[symbols]`, `[letters]`; `speech/pronunciation.py` |
 | change a menu text | `[ui]` in the language packs |
-| add an LLM | a module in `adapters/`, its type in `adapters/__init__.py` |
+| add a coding agent | a module in `adapters/`, its line in `adapters/agents.py`, its key in `[agents]` |
 | add a setting | `config.toml` (with a comment) and the dataclass in `config.py` |
 
 ## Planned, not built yet
 
-- A review window (send / edit / cancel) and direct delivery to the active Claude Code session.
+- A review window (send / edit / cancel) and direct delivery to the active session.
 - Cleanup of dictated text with a local LLM (Ollama).
-- Adapters for other LLMs (OpenAI-compatible APIs).
 - Standalone apps (no Python install needed).

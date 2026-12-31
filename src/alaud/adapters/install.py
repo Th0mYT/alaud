@@ -1,8 +1,9 @@
-"""Install and remove the Claude Code adapter's hooks in `~/.claude/settings.json`.
+"""Install and remove alaud's hooks in an agent's JSON file.
 
-Only entries whose command runs `alaud.adapters.claude_code` (or the legacy `cvl.…` modules)
-are touched; everything else in the file is kept. The caller shows the diff and asks for
-confirmation before anything is written.
+Claude Code (`~/.claude/settings.json`) and Codex (`~/.codex/hooks.json`) use the same format.
+Only entries whose command runs the agent's module (or one of its legacy modules) are touched;
+everything else in the file is kept. The caller shows the diff and asks for confirmation before
+anything is written.
 """
 
 from __future__ import annotations
@@ -15,13 +16,12 @@ import sys
 from pathlib import Path
 from typing import Any
 
-SETTINGS_PATH = Path.home() / ".claude" / "settings.json"
-MODULE = "alaud.adapters.claude_code"
-LEGACY_MODULES = ("cvl.adapters.claude_code", "cvl.claude_code")  # before the rename
-# hook event → argument of `python -m alaud.adapters.claude_code`
+from alaud.adapters.agent import Agent
+
+# hook event → argument of `python -m <agent's module>`
 EVENTS = {"Stop": "stop", "UserPromptSubmit": "prompt"}
-# how long Claude Code lets the hook process run; the request to the app inside it has its own,
-# much shorter timeout (`[server] hook_timeout_ms`)
+# how long, in seconds, the agent lets the hook process run; the request to the app inside it has
+# its own, much shorter timeout (`[server] hook_timeout_ms`)
 HOOK_TIMEOUT_S = 5
 
 
@@ -29,14 +29,14 @@ class HooksError(ValueError):
     """Raised when the settings file cannot be read safely."""
 
 
-def hook_command(argument: str, python: str = sys.executable) -> str:
+def hook_command(agent: Agent, argument: str, python: str = sys.executable) -> str:
     """A hook command: this project's Python running the adapter with `argument`."""
-    return f"{shlex.quote(python)} -m {MODULE} {argument}"
+    return f"{shlex.quote(python)} -m {agent.module} {argument}"
 
 
-def is_ours(handler: Any) -> bool:
+def is_ours(agent: Agent, handler: Any) -> bool:
     command = str(handler.get("command", "")) if isinstance(handler, dict) else ""
-    return any(module in command for module in (MODULE, *LEGACY_MODULES))
+    return any(module in command for module in (agent.module, *agent.legacy_modules))
 
 
 def load_settings(path: Path) -> dict[str, Any]:
@@ -51,7 +51,7 @@ def load_settings(path: Path) -> dict[str, Any]:
     return data
 
 
-def without_ours(settings: dict[str, Any]) -> dict[str, Any]:
+def without_ours(agent: Agent, settings: dict[str, Any]) -> dict[str, Any]:
     """A copy of `settings` with our hook handlers removed, and groups left empty dropped."""
     result: dict[str, Any] = json.loads(json.dumps(settings))
     hooks = result.get("hooks")
@@ -63,7 +63,7 @@ def without_ours(settings: dict[str, Any]) -> dict[str, Any]:
         groups = []
         for group in hooks[event]:
             if isinstance(group, dict) and isinstance(group.get("hooks"), list):
-                kept = [handler for handler in group["hooks"] if not is_ours(handler)]
+                kept = [handler for handler in group["hooks"] if not is_ours(agent, handler)]
                 if not kept:
                     continue
                 group = {**group, "hooks": kept}
@@ -77,25 +77,27 @@ def without_ours(settings: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
-def with_ours(settings: dict[str, Any], python: str = sys.executable) -> dict[str, Any]:
+def with_ours(
+    agent: Agent, settings: dict[str, Any], python: str = sys.executable
+) -> dict[str, Any]:
     """A copy of `settings` with one handler of ours for each event in `EVENTS`."""
-    result = without_ours(settings)
+    result = without_ours(agent, settings)
     hooks = result.setdefault("hooks", {})
     if not isinstance(hooks, dict):
         raise HooksError('"hooks" in the settings is not an object')
     for event, argument in EVENTS.items():
         handler = {
             "type": "command",
-            "command": hook_command(argument, python),
+            "command": hook_command(agent, argument, python),
             "timeout": HOOK_TIMEOUT_S,
         }
         hooks.setdefault(event, []).append({"hooks": [handler]})
     return result
 
 
-def has_hooks_of(settings: dict[str, Any], python: str = sys.executable) -> bool:
+def has_hooks_of(agent: Agent, settings: dict[str, Any], python: str = sys.executable) -> bool:
     """Whether the settings hold a hook that runs `python` (this copy of alaud by default)."""
-    commands = {hook_command(argument, python) for argument in EVENTS.values()}
+    commands = {hook_command(agent, argument, python) for argument in EVENTS.values()}
     configured = settings.get("hooks")
     if not isinstance(configured, dict):
         return False

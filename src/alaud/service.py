@@ -1,7 +1,7 @@
 """The voice service: voice + local server + runtime file, switched on and off together.
 
 Used by `alaud serve` (terminal) and by the tray app. While the service is off there is no
-runtime file, so the Claude Code hooks stay silent and no summary line is requested.
+runtime file, so the agents' hooks stay silent and no summary line is requested.
 
 Above the speech core (whose rule is "the last text wins") the service adds:
 - a queue: texts are spoken one after the other, none interrupts another;

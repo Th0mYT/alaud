@@ -12,7 +12,9 @@ import sys
 import threading
 
 from alaud import __version__, paths
-from alaud.adapters import claude_code_hooks as hooks
+from alaud.adapters import install as hooks
+from alaud.adapters.agent import Agent
+from alaud.adapters.agents import AGENTS, enabled_agents
 from alaud.config import (
     Config,
     ConfigError,
@@ -126,32 +128,49 @@ def cmd_app(config: Config, args: argparse.Namespace) -> int:
 
 
 def cmd_hooks(config: Config, args: argparse.Namespace) -> int:
-    return update_hooks(args.action)
+    return update_hooks(config, args.action, args.agent)
 
 
-def update_hooks(action: str) -> int:
-    """Install or uninstall the Claude Code hooks, after showing the diff and asking."""
-    path = hooks.SETTINGS_PATH
+def update_hooks(config: Config, action: str, key: str | None = None) -> int:
+    """Install the hooks of the agents found, or uninstall them from every agent; only the agent
+    `key` if given."""
+    if key is not None:
+        agents = [agent for agent in AGENTS if agent.key == key]
+    elif action == "install":
+        agents = [agent for agent in enabled_agents(config) if agent.present()]
+    else:
+        agents = list(AGENTS)
+    if not agents:
+        print("no agent found: install one, then run `alaud hooks install`")
+        return 0
+    return max(update_agent_hooks(agent, action) for agent in agents)
+
+
+def update_agent_hooks(agent: Agent, action: str) -> int:
+    """Install or uninstall the hooks of `agent`, after showing the diff and asking."""
+    path = agent.hooks_file
     try:
         settings = hooks.load_settings(path)
         change = hooks.with_ours if action == "install" else hooks.without_ours
-        updated = change(settings)
+        updated = change(agent, settings)
     except hooks.HooksError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
+    if updated == settings:
+        print(f"{agent.name}: nothing to change in {path}")
+        return 0
     before = hooks.dump(settings) if path.exists() else ""
     after = hooks.dump(updated)
-    if before == after or (not path.exists() and not updated):
-        print(f"nothing to change in {path}")
-        return 0
-    print(hooks.diff(path, before, after))
+    print(f"{agent.name}:\n{hooks.diff(path, before, after)}")
     if action == "install" and updated.get("disableAllHooks") is True:
-        print(f'warning: "disableAllHooks": true in {path}: Claude Code will not run these hooks')
+        print(f'warning: "disableAllHooks": true in {path}: {agent.name} will not run these hooks')
     if not ask(f"write {path}?"):
         print("cancelled, nothing written")
         return 0
     hooks.write_settings(path, after)
     print(f"written {path}")
+    if action == "install" and agent.after_install:
+        print(f"one more step: {agent.after_install}")
     return 0
 
 
@@ -159,10 +178,12 @@ def cmd_uninstall(config: Config, args: argparse.Namespace) -> int:
     from alaud.uninstall import run_uninstall
 
     def hooks_here() -> bool:
-        return hooks.has_hooks_of(hooks.load_settings(hooks.SETTINGS_PATH))
+        return any(
+            hooks.has_hooks_of(agent, hooks.load_settings(agent.hooks_file)) for agent in AGENTS
+        )
 
     try:
-        return run_uninstall(config, hooks_here, lambda: update_hooks("uninstall"))
+        return run_uninstall(config, hooks_here, lambda: update_hooks(config, "uninstall"))
     except hooks.HooksError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
@@ -189,11 +210,13 @@ def cmd_setup(config: Config, args: argparse.Namespace) -> int:
                 path.write_text(content, encoding="utf-8")
                 config = load_config()
 
-    return run_setup(config, language, args.listen, args.yes, lambda: update_hooks("install"))
+    return run_setup(
+        config, language, args.listen, args.yes, lambda: update_hooks(config, "install")
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="alaud", description="Local voice for Claude Code.")
+    parser = argparse.ArgumentParser(prog="alaud", description="Local voice for coding agents.")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = parser.add_subparsers(dest="command")
     commands.add_parser("config", help="print the effective configuration")
@@ -210,7 +233,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     listen.add_argument("--language", metavar="CODE", help="language pack (default: configured)")
     commands.add_parser(
-        "serve", help="speak what Claude Code sends (POST /v1/speak, 127.0.0.1); Ctrl-C stops"
+        "serve", help="speak what the agents send (POST /v1/speak, 127.0.0.1); Ctrl-C stops"
     )
     commands.add_parser("app", help="tray icon: switch the voice on and off, stop speaking")
     setup = commands.add_parser(
@@ -222,10 +245,10 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("uninstall", help="undo setup: hooks, Alaud.app, models, settings")
     hooks_parser = commands.add_parser(
         "hooks",
-        help="add or remove the Stop and UserPromptSubmit hooks in ~/.claude/settings.json "
-        "(shows the diff)",
+        help="add or remove the hooks of the agents found (shows the diff)",
     )
     hooks_parser.add_argument("action", choices=["install", "uninstall"])
+    hooks_parser.add_argument("--agent", choices=[agent.key for agent in AGENTS])
     args = parser.parse_args(argv)
 
     handlers = {

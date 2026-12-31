@@ -20,7 +20,9 @@ LINK = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")
 URL = re.compile(r"<?https?://\S+>?")
 INLINE_CODE = re.compile(r"`+([^`]*)`+")
 EMPHASIS = re.compile(r"(\*\*|__|\*|~~)(?=\S)(.+?)(?<=\S)\1")
-LINE_PREFIX = re.compile(r"^\s*(?:#{1,6}\s+|>\s*|[-*+]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+)")
+LINE_PREFIX = re.compile(
+    r"^\s*(?:#{1,6}\s+(?:\d+[.)]\s+)?|>\s*|[-*+]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+)"
+)
 TABLE_LINE = re.compile(r"^\s*\|")
 RULE_LINE = re.compile(r"^\s*([-*_])(\s*\1){2,}\s*$")
 SPACES = re.compile(r"\s+")

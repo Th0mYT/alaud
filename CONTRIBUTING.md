@@ -25,7 +25,7 @@ uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pyt
 - No fixed values in the code: settings go in `config.toml`, with a commented default.
 - `src/alaud/speech/` is an independent speech core: it imports nothing else from `alaud` and knows
   nothing about Claude (enforced by `tests/test_speech_boundary.py`).
-- Anything specific to one LLM lives in `src/alaud/adapters/`.
+- Anything specific to one coding agent lives in `src/alaud/adapters/`.
 - Anything that depends on the spoken language lives in `languages/<code>/`, not in the code.
 - Cross-platform: no macOS-only library or command without a Windows and Linux alternative.
 - Privacy: no audio or transcript may be written to disk, and no network call may carry audio.

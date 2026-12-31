@@ -79,27 +79,19 @@ def test_invalid_language_code_rejected(tmp_path: Path, code: str) -> None:
         load_config(override=override)
 
 
-def test_default_adapter_is_claude_code(tmp_path: Path) -> None:
+def test_agents_are_on_by_default_and_switched_one_by_one(tmp_path: Path) -> None:
     config = load_config(override=write(tmp_path / "empty.toml", ""))
-    adapter = config.adapter("claude_code")
-    assert adapter is not None and adapter.summary and adapter.options == {}
+    assert config.agents.claude_code and config.agents.codex
+    config = load_config(override=write(tmp_path / "local.toml", "[agents]\ncodex = false\n"))
+    assert config.agents.claude_code and not config.agents.codex
 
 
-def test_override_replaces_the_adapter_list(tmp_path: Path) -> None:
-    text = '[[adapters]]\ntype = "claude_code"\nname = "CC"\nenabled = false\nsummary = true\n'
-    config = load_config(override=write(tmp_path / "local.toml", text))
-    assert [a.name for a in config.adapters] == ["CC"]
-    assert config.adapter("claude_code") is None
-
-
-@pytest.mark.parametrize(
-    "text",
-    [
-        '[[adapters]]\ntype = "nope"\nname = "x"\nenabled = true\nsummary = true\n',
-        '[[adapters]]\ntype = "claude_code"\nname = "x"\nenabled = true\n',
-        '[adapters]\ntype = "claude_code"\n',
-    ],
-)
-def test_bad_adapters_are_rejected(tmp_path: Path, text: str) -> None:
+def test_unknown_agent_is_rejected(tmp_path: Path) -> None:
     with pytest.raises(ConfigError):
+        load_config(override=write(tmp_path / "local.toml", "[agents]\nnope = true\n"))
+
+
+def test_old_adapters_section_points_to_agents(tmp_path: Path) -> None:
+    text = '[[adapters]]\ntype = "claude_code"\n'
+    with pytest.raises(ConfigError, match=r"\[agents\]"):
         load_config(override=write(tmp_path / "local.toml", text))

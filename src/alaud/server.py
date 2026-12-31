@@ -1,7 +1,7 @@
 """Local HTTP server: `POST /v1/speak` with a bearer token, on a loopback address only.
 
 Body: `{"text": "...", "source": "..."}`; `source` (optional) is a free label of who sends the
-text, e.g. a project name. The server knows nothing about Claude Code: clients (the hooks)
+text, e.g. a project name. The server knows nothing about the agents: clients (the hooks)
 send the text to speak.
 Request bodies are never logged nor written to disk.
 """

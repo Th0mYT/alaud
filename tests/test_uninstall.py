@@ -10,7 +10,8 @@ from pathlib import Path
 import pytest
 
 from alaud import macos_app, paths, uninstall
-from alaud.adapters import claude_code_hooks as hooks
+from alaud.adapters import install as hooks
+from alaud.adapters.claude_code import AGENT as CLAUDE
 from alaud.config import Config, load_config
 from alaud.runtime import Runtime, write_runtime
 
@@ -91,7 +92,7 @@ def test_removes_only_the_app_of_this_copy(config: Config, tmp_path: Path) -> No
 
 
 def test_hooks_of_another_copy_are_not_ours_to_remove() -> None:
-    settings = hooks.with_ours({}, python="/a/bin/python")
-    assert hooks.has_hooks_of(settings, python="/a/bin/python")
-    assert not hooks.has_hooks_of(settings, python="/b/bin/python")
-    assert not hooks.has_hooks_of({}, python="/a/bin/python")
+    settings = hooks.with_ours(CLAUDE, {}, python="/a/bin/python")
+    assert hooks.has_hooks_of(CLAUDE, settings, python="/a/bin/python")
+    assert not hooks.has_hooks_of(CLAUDE, settings, python="/b/bin/python")
+    assert not hooks.has_hooks_of(CLAUDE, {}, python="/a/bin/python")

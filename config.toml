@@ -102,16 +102,8 @@ languages = ""
 # File with port and token, written at app start with mode 600; empty = the user state folder.
 runtime_file = ""
 
-# Adapters: the LLMs the app gives a voice to. One [[adapters]] entry each; an
-# [[adapters]] list in your own config file replaces this one entirely.
-#   type    = adapter type: "claude_code" (Claude Code hooks)
-#   name    = name shown in the menu, unique
-#   enabled = on or off
-#   summary = ask the LLM for a summary line to read aloud (marker and instruction in the
-#             [summary] section of the language pack); if false, the start of the reply is read
-#   [adapters.options] = keys specific to the type (none for "claude_code")
-[[adapters]]
-type = "claude_code"
-name = "Claude Code"
-enabled = true
-summary = true
+[agents]
+# The coding agents alaud gives a voice to, once their hooks are installed (`alaud setup`).
+# The model is the agent's business: Claude, OpenAI or a local one (Ollama, LM Studio).
+claude_code = true
+codex = true

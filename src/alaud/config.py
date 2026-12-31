@@ -19,7 +19,6 @@ from pathlib import Path
 from typing import Any
 
 from alaud import paths
-from alaud.adapters import ADAPTER_TYPES
 
 DEFAULT_CONFIG_PATH = paths.resources_dir() / paths.CONFIG_FILE
 LOCAL_CONFIG_PATH = paths.SOURCE_ROOT / "config.local.toml"  # source checkout only
@@ -104,15 +103,11 @@ class PathsConfig:
 
 
 @dataclass(frozen=True)
-class AdapterConfig:
-    """One `[[adapters]]` entry: an LLM the app gives a voice to."""
+class AgentsConfig:
+    """The coding agents the app gives a voice to (keys: `Agent.key` in `alaud.adapters`)."""
 
-    type: str
-    name: str
-    enabled: bool
-    summary: bool
-    # keys specific to the adapter type, checked by the adapter itself
-    options: dict[str, Any] = dataclasses.field(default_factory=dict)
+    claude_code: bool
+    codex: bool
 
 
 @dataclass(frozen=True)
@@ -126,11 +121,7 @@ class Config:
     server: ServerConfig
     hotkey: HotkeyConfig
     paths: PathsConfig
-    adapters: list[AdapterConfig]
-
-    def adapter(self, type_: str) -> AdapterConfig | None:
-        """The first enabled adapter of `type_`, if any."""
-        return next((a for a in self.adapters if a.type == type_ and a.enabled), None)
+    agents: AgentsConfig
 
 
 def resolve_path(value: str, root: Path | None = None) -> Path:
@@ -194,13 +185,10 @@ def _read_toml(path: Path) -> dict[str, Any]:
 
 def _merge(base: dict[str, Any], override: dict[str, Any], source: Path) -> None:
     for section, values in override.items():
+        if section == "adapters":  # up to 0.1
+            raise ConfigError(f"{source}: [[adapters]] is now [agents], e.g. claude_code = true")
         if section not in base:
             raise ConfigError(f"{source}: unknown section [{section}]")
-        if isinstance(base[section], list):  # [[array of tables]]: replaced as a whole
-            if not isinstance(values, list):
-                raise ConfigError(f"{source}: [[{section}]] must be an array of tables")
-            base[section] = values
-            continue
         if not isinstance(values, dict):
             raise ConfigError(f"{source}: [{section}] must be a table")
         for key, value in values.items():
@@ -229,14 +217,8 @@ def _build(cls: type[Any], data: Any, prefix: str) -> Any:
     for name in fields & set(data):
         key = f"{prefix}.{name}" if prefix else name
         hint = hints[name]
-        item = typing.get_args(hint)[0] if typing.get_origin(hint) is list else None
         if isinstance(hint, type) and dataclasses.is_dataclass(hint):
             values[name] = _build(hint, data[name], key)
-        elif isinstance(item, type) and dataclasses.is_dataclass(item):
-            if not isinstance(data[name], list):
-                raise ConfigError(f"{key}: expected an array of tables")
-            entries = enumerate(data[name])
-            values[name] = [_build(item, entry, f"{key}[{i}]") for i, entry in entries]
         else:
             values[name] = _check_type(hint, data[name], key)
     return cls(**values)
@@ -247,10 +229,6 @@ def _check_type(hint: Any, value: Any, key: str) -> Any:
         return float(value)
     if hint is int and isinstance(value, bool):
         raise ConfigError(f"{key}: expected int, got bool")
-    if typing.get_origin(hint) is dict:
-        if not isinstance(value, dict):
-            raise ConfigError(f"{key}: expected a table")
-        return dict(value)
     if typing.get_origin(hint) is list:
         (item_type,) = typing.get_args(hint)
         if not isinstance(value, list) or not all(isinstance(v, item_type) for v in value):
@@ -273,13 +251,6 @@ def _validate(config: Config) -> None:
         raise ConfigError(f"language.code must be a folder name, got {config.language.code!r}")
     if not _is_loopback(config.server.host):
         raise ConfigError(f"server.host must be a loopback IP address, got {config.server.host!r}")
-    names = [adapter.name for adapter in config.adapters]
-    for adapter in config.adapters:
-        if adapter.type not in ADAPTER_TYPES:
-            known = ", ".join(sorted(ADAPTER_TYPES))
-            raise ConfigError(f"adapters: unknown type {adapter.type!r} (known: {known})")
-        if not adapter.name or names.count(adapter.name) > 1:
-            raise ConfigError(f"adapters: names must be non-empty and unique, {adapter.name!r}")
     if not 0 <= config.server.port <= 65535:
         raise ConfigError(f"server.port out of range: {config.server.port}")
     if config.tts.engine not in TTS_ENGINES:

@@ -5,13 +5,22 @@ and the project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 ### Changed
+- `[agents]` replaces `[[adapters]]` in the configuration: one switch per coding agent
+  (`claude_code = true`, `codex = true`). If your own config file has an `[[adapters]]` list, replace it.
+  Claude Code hooks already installed keep working.
 - Push-to-talk is now **Ctrl + Option/Alt** held together (either side), no longer right Option alone,
   which also types symbols such as @ on some keyboards. `[hotkey] push_to_talk` accepts combinations
   joined by `+` (`ctrl+alt`, `ctrl_r+shift_r`…) as well as a single key.
 
 ### Added
+- Codex (experimental): `alaud setup` and `alaud hooks install` offer the hooks to every agent they
+  find; `--agent` picks one. In Codex, trust them with `/hooks`.
+- README: how to use alaud with local models on Ollama and LM Studio.
 - Menu switch to turn the push-to-talk shortcut on or off (`[hotkey] enabled`, saved in your config);
   "Start listening" in the menu works either way.
+
+### Fixed
+- Without a summary line, the numbers of numbered headings are no longer read aloud.
 
 ### Removed
 - The optional Piper voices (*lessac*, *paola*, *riccardo*): the licenses of their datasets are unclear

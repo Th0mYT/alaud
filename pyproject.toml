@@ -1,7 +1,7 @@
 [project]
 name = "alaud"
 version = "0.1.0"
-description = "Local voice for Claude Code: speech-to-text and text-to-speech that never leave your computer"
+description = "Hear what your coding agent did, in a sentence, and dictate what's next. Speech stays on your computer."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

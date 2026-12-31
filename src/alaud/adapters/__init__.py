@@ -1,11 +1,8 @@
-"""Adapters: how the app talks to each LLM.
+"""Adapters: the coding agents alaud gives a voice to.
 
-An adapter says where the replies to read come from and, later, where the dictated text goes.
-Each `[[adapters]]` entry of `config.toml` names its `type`; the types known so far:
-- `claude_code`: Claude Code through its hooks (`alaud.adapters.claude_code`).
+alaud talks to the agent (Claude Code, Codex), never to the model behind it: the agent can use a
+cloud model or a local one (Ollama, LM Studio) and nothing changes here.
+
+An agent is described by one small module holding an `Agent`; `hooks.py` is what every agent's
+hooks run and `install.py` adds and removes them. `agents.py` lists the known agents.
 """
-
-from __future__ import annotations
-
-CLAUDE_CODE = "claude_code"
-ADAPTER_TYPES = frozenset({CLAUDE_CODE})

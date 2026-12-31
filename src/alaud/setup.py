@@ -1,20 +1,19 @@
 """First configuration (`alaud setup`): check the environment, download the models, install hooks.
 
-Nothing is written without asking: models are downloaded after a confirmation, the Claude Code
+Nothing is written without asking: models are downloaded after a confirmation, each agent's
 hooks go through the usual diff + confirmation of `alaud hooks install`, and on macOS Alaud.app is
 created after a confirmation. `--yes` answers yes to the downloads only (the rest always asks).
 """
 
 from __future__ import annotations
 
-import shutil
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
 from alaud import macos_app, paths
-from alaud.adapters import CLAUDE_CODE
+from alaud.adapters.agents import enabled_agents
 from alaud.config import Config, config_override_path, resolve_path, user_config_path
 from alaud.models import ModelError, ModelSpec, download, load_manifest
 from alaud.progress import TerminalProgress, format_bytes
@@ -25,7 +24,6 @@ from alaud.speech_config import effective_voice, split_voice
 OK = "ok"
 WARN = "!!"
 MISSING = "--"
-CLAUDE_HOME = Path.home() / ".claude"
 # package name on Debian/Ubuntu; to be checked on other distributions
 APPINDICATOR_FIX = (
     "install AppIndicator support, e.g. `sudo apt install gir1.2-ayatanaappindicator3-0.1`"
@@ -97,8 +95,15 @@ def _user_config() -> Check:
     return Check("config override", OK, detail)
 
 
-def claude_code_present() -> bool:
-    return shutil.which("claude") is not None or CLAUDE_HOME.is_dir()
+def _agents(config: Config) -> Check:
+    enabled = enabled_agents(config)
+    found = [agent.name for agent in enabled if agent.present()]
+    if found:
+        return Check("agents", OK, ", ".join(found))
+    if not enabled:
+        return Check("agents", WARN, "none enabled", "enable one in [agents] in config.toml")
+    names = " or ".join(agent.name for agent in enabled)
+    return Check("agents", WARN, "none found", f"install {names}, then run `alaud setup` again")
 
 
 def check_environment(config: Config, listen: bool) -> list[Check]:
@@ -112,17 +117,7 @@ def check_environment(config: Config, listen: bool) -> list[Check]:
     ]
     if listen:
         checks += [_audio_device("input", config.audio.input_device), _microphone_note()]
-    if config.adapter(CLAUDE_CODE) is not None:
-        found = claude_code_present()
-        checks.append(
-            Check(
-                "Claude Code",
-                OK if found else WARN,
-                "found" if found else "not found (`claude` command or ~/.claude)",
-                "" if found else "install Claude Code, or disable the adapter in config.toml",
-            )
-        )
-    return checks
+    return [*checks, _agents(config)]
 
 
 def required_models(config: Config, language: Language, listen: bool) -> list[str]:
@@ -214,13 +209,8 @@ def run_setup(
             models_ok = False
             print("  skipped: run `alaud setup` again when ready")
 
-    print("\n3. Claude Code")
-    if config.adapter(CLAUDE_CODE) is None:
-        print("  adapter disabled in config.toml: nothing to do")
-    elif not claude_code_present():
-        print("  not found: install Claude Code, then run `alaud setup` or `alaud hooks install`")
-    else:
-        install_hooks()
+    print("\n3. Agents")
+    install_hooks()
 
     start = "start the voice with `alaud app`"
     if sys.platform == "darwin":

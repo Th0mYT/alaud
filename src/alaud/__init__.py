@@ -1,4 +1,4 @@
-"""Local voice for Claude Code: speech in and out, on your computer."""
+"""Local voice for coding agents: speech in and out, on your computer."""
 
 from importlib.metadata import version
 

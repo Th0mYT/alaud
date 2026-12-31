@@ -58,7 +58,7 @@ def run_uninstall(
         print("alaud is running: quit it first, then run this again.", file=sys.stderr)
         return 1
 
-    print("1. Claude Code hooks")
+    print("1. Agent hooks")
     if not hooks_here():
         print("  none of this copy of alaud: nothing to do")
     elif remove_hooks() != 0 or hooks_here():
