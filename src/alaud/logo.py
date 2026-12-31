@@ -23,7 +23,7 @@ SOCIAL_SIZE = (1280, 640)
 SOCIAL_BACKGROUND = (15, 23, 42)
 SOCIAL_TEXT = (241, 245, 249)
 SOCIAL_MUTED = (148, 163, 184)
-TAGLINE = "Local voice for Claude Code"
+TAGLINE = "Local voice for coding agents"
 SUBTITLE = "speech in and out, on your computer"
 
 
